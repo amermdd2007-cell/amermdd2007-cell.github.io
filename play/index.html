@@ -23,6 +23,7 @@
   .main { background:var(--ink); color:var(--amber); border:0; }
   .second { background:transparent; color:var(--ink); border:2px solid var(--ink); margin-top:12px; min-height:52px; font-size:17px; }
   .btn:focus-visible { outline:3px solid #fff; outline-offset:3px; }
+  .link { width:100%; margin-top:12px; padding:14px 12px; border:0; border-radius:12px; background:#fff; color:var(--ink); font-size:16px; }
   .help { margin:18px 0 0; font-size:16px; }
   .help b { direction:ltr; unicode-bidi:isolate; white-space:nowrap; }
   .shot { display:block; width:78%; height:330px; object-fit:cover; object-position:top; margin:26px auto 0; border:8px solid var(--ink); border-bottom:0; border-radius:30px 30px 0 0; }
@@ -35,25 +36,29 @@
   <p class="lead">لعبة تعلّمك البرمجة بالعربية، مجانًا</p>
   <a class="btn main" id="open" href="https://play.google.com/store/apps/details?id=com.amer.bughunter">افتح في Google Play</a>
   <button class="btn second" id="copy" type="button">انسخ الرابط</button>
+  <input class="link" id="link" type="text" readonly hidden dir="ltr" aria-label="رابط اللعبة" value="https://play.google.com/store/apps/details?id=com.amer.bughunter">
   <p class="help" id="help">لم يفتح؟ افتح تطبيق Google Play واكتب <b>bug hunter</b>، أول نتيجة.</p>
   <img class="shot" src="level.jpg" alt="مرحلة من اللعبة: ماذا يطبع هذا الكود؟">
 </main>
 <script>
   var STORE = 'https://play.google.com/store/apps/details?id=com.amer.bughunter';
-  var ua = navigator.userAgent, open = document.getElementById('open'), copy = document.getElementById('copy'), help = document.getElementById('help');
+  var ua = navigator.userAgent, open = document.getElementById('open'), copy = document.getElementById('copy'), help = document.getElementById('help'), link = document.getElementById('link');
   // Android: hand the tap straight to the Play Store app; the web page is the fallback.
   if (/Android/i.test(ua)) {
     open.href = 'intent://play.google.com/store/apps/details?id=com.amer.bughunter#Intent;scheme=https;action=android.intent.action.VIEW;package=com.android.vending;S.browser_fallback_url=' + encodeURIComponent(STORE) + ';end';
   } else if (/iPhone|iPad/i.test(ua)) {
     help.textContent = 'اللعبة متوفرة على أندرويد فقط حاليًا.';
   }
+  // Some in-app browsers block copying: try the old way inside the tap, then the new one, then show the link.
   copy.addEventListener('click', function () {
     var done = function () { copy.textContent = 'تم النسخ، الصقه في المتصفح'; };
-    var old = function () {
-      var t = document.createElement('textarea'); t.value = STORE; document.body.appendChild(t); t.select();
-      try { if (document.execCommand('copy')) done(); } catch (e) {} t.remove();
-    };
-    if (navigator.clipboard) navigator.clipboard.writeText(STORE).then(done, old); else old();
+    var show = function () { link.hidden = false; link.focus(); link.select(); copy.textContent = 'اضغط مطولًا على الرابط وانسخه'; };
+    var t = document.createElement('textarea'), ok = false;
+    t.value = STORE; t.readOnly = true; t.style.cssText = 'position:fixed;top:0;opacity:0';
+    document.body.appendChild(t); t.select(); t.setSelectionRange(0, STORE.length);
+    try { ok = document.execCommand('copy'); } catch (e) {}
+    t.remove();
+    if (ok) done(); else if (navigator.clipboard) navigator.clipboard.writeText(STORE).then(done, show); else show();
   });
 </script>
 </body>
