@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bug Hunter: تعلّم البرمجة</title>
+<meta name="description" content="لعبة تعلّمك البرمجة بالعربية. مجانية على Google Play.">
+<meta name="theme-color" content="#F2A93B">
+<meta property="og:title" content="Bug Hunter: تعلّم البرمجة">
+<meta property="og:description" content="لعبة تعلّمك البرمجة بالعربية. مجانية على Google Play.">
+<meta property="og:image" content="https://amermdd2007-cell.github.io/play/icon.png">
+<link rel="icon" href="icon.png">
+<style>
+  :root { --amber:#F2A93B; --ink:#15120B; --paper:#E9E6DD; }
+  * { box-sizing:border-box; margin:0; }
+  body { min-height:100vh; background:var(--amber); color:var(--ink); font-family:system-ui,"Noto Sans Arabic","Segoe UI",Tahoma,sans-serif; line-height:1.6; }
+  main { max-width:440px; margin:0 auto; padding:28px 20px 0; text-align:center; overflow:hidden; }
+  .icon { width:96px; height:96px; border-radius:24px; border:3px solid var(--ink); display:block; margin:0 auto 14px; }
+  h1 { font-size:34px; line-height:1.2; direction:ltr; }
+  .lead { font-size:19px; font-weight:600; margin:6px 0 20px; }
+  .btn { display:flex; align-items:center; justify-content:center; width:100%; min-height:60px; border-radius:16px; font:700 20px/1.3 inherit; font-family:inherit; font-size:20px; font-weight:700; text-decoration:none; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+  .btn:active { transform:scale(.98); }
+  .main { background:var(--ink); color:var(--amber); border:0; }
+  .second { background:transparent; color:var(--ink); border:2px solid var(--ink); margin-top:12px; min-height:52px; font-size:17px; }
+  .btn:focus-visible { outline:3px solid #fff; outline-offset:3px; }
+  .help { margin:18px 0 0; font-size:16px; }
+  .help b { direction:ltr; unicode-bidi:isolate; white-space:nowrap; }
+  .shot { display:block; width:78%; height:330px; object-fit:cover; object-position:top; margin:26px auto 0; border:8px solid var(--ink); border-bottom:0; border-radius:30px 30px 0 0; }
+</style>
+</head>
+<body>
+<main>
+  <img class="icon" src="icon.png" alt="" width="96" height="96">
+  <h1>Bug Hunter</h1>
+  <p class="lead">لعبة تعلّمك البرمجة بالعربية، مجانًا</p>
+  <a class="btn main" id="open" href="https://play.google.com/store/apps/details?id=com.amer.bughunter">افتح في Google Play</a>
+  <button class="btn second" id="copy" type="button">انسخ الرابط</button>
+  <p class="help" id="help">لم يفتح؟ افتح تطبيق Google Play واكتب <b>bug hunter</b>، أول نتيجة.</p>
+  <img class="shot" src="level.jpg" alt="مرحلة من اللعبة: ماذا يطبع هذا الكود؟">
+</main>
+<script>
+  var STORE = 'https://play.google.com/store/apps/details?id=com.amer.bughunter';
+  var ua = navigator.userAgent, open = document.getElementById('open'), copy = document.getElementById('copy'), help = document.getElementById('help');
+  // Android: hand the tap straight to the Play Store app; the web page is the fallback.
+  if (/Android/i.test(ua)) {
+    open.href = 'intent://play.google.com/store/apps/details?id=com.amer.bughunter#Intent;scheme=https;action=android.intent.action.VIEW;package=com.android.vending;S.browser_fallback_url=' + encodeURIComponent(STORE) + ';end';
+  } else if (/iPhone|iPad/i.test(ua)) {
+    help.textContent = 'اللعبة متوفرة على أندرويد فقط حاليًا.';
+  }
+  copy.addEventListener('click', function () {
+    var done = function () { copy.textContent = 'تم النسخ، الصقه في المتصفح'; };
+    var old = function () {
+      var t = document.createElement('textarea'); t.value = STORE; document.body.appendChild(t); t.select();
+      try { if (document.execCommand('copy')) done(); } catch (e) {} t.remove();
+    };
+    if (navigator.clipboard) navigator.clipboard.writeText(STORE).then(done, old); else old();
+  });
+</script>
+</body>
+</html>
