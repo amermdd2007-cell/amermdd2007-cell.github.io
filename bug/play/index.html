@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+  <!-- Filled in by: flutter build web --base-href (see tool/build_site.dart). -->
+  <base href="/bug/play/">
+
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bug Hunter: تعلّم البرمجة</title>
+  <meta name="description" content="تعلّم البرمجة بإصلاح أخطاء حقيقية: C++ وPython وJava وغيرها. العب من المتصفح مباشرةً.">
+  <meta name="theme-color" content="#101113">
+
+  <!-- Added to an iPhone's home screen it opens like an app. -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="Bug Hunter">
+  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+  <link rel="icon" type="image/png" href="favicon.png"/>
+  <link rel="manifest" href="manifest.json">
+
+  <style>
+    html, body { margin: 0; height: 100%; background: #101113; }
+    #loading { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 24px;
+      color: #E7E4DC; font: 400 15px/1.7 "Noto Sans Arabic", "Segoe UI", system-ui, Tahoma, sans-serif; text-align: center; direction: rtl; }
+    #loading img { width: 84px; height: 84px; border-radius: 18px; }
+    #loading b { font-size: 21px; direction: ltr; }
+    #loading span { color: #A19D93; }
+    #loading i { width: 180px; height: 4px; border-radius: 2px; background: #272A2F; overflow: hidden; }
+    #loading i::after { content: ""; display: block; width: 40%; height: 100%; border-radius: 2px; background: #F2A93B; animation: load 1.2s ease-in-out infinite; }
+    @keyframes load { from { transform: translateX(110%); } to { transform: translateX(-260%); } }
+    #tip { max-width: 300px; margin: 10px 0 0; color: #A19D93; font-size: 14px; }
+    @media (prefers-reduced-motion: reduce) { #loading i::after { animation-duration: 4s; } }
+  </style>
+</head>
+<body>
+  <div id="loading">
+    <img src="icons/Icon-192.png" alt="">
+    <b>Bug Hunter</b>
+    <span id="word">جارٍ التحميل…</span>
+    <i></i>
+    <p id="tip" hidden>لتجدها على هاتفك دائمًا: اضغط زر المشاركة في المتصفح، ثم «إضافة إلى الشاشة الرئيسية».</p>
+  </div>
+  <script>
+    (function () {
+      var iphone = /iPhone|iPad|iPod/i.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+      if (iphone && !navigator.standalone) document.getElementById('tip').hidden = false;
+      // The first download is big: say so when it takes long, and when it fails.
+      var slow = setTimeout(function () { document.getElementById('word').textContent = 'التحميل الأول يأخذ وقتًا أطول قليلًا…'; }, 8000);
+      window.addEventListener('flutter-first-frame', function () { clearTimeout(slow); document.getElementById('loading').remove(); });
+      window.failed = function () { clearTimeout(slow); document.getElementById('word').textContent = 'تعذّر التحميل. تأكّد من الإنترنت ثم أعد فتح الصفحة.'; };
+    })();
+  </script>
+  <script src="flutter_bootstrap.js" async onerror="failed()"></script>
+</body>
+</html>

@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bug Hunter: هل تستطيع إصلاح هذا الخطأ؟</title>
+<meta name="description" content="تحدٍّ برمجي من Bug Hunter. العبه من المتصفح مباشرةً، دون تنزيل.">
+<meta name="theme-color" content="#101113">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Bug Hunter">
+<meta property="og:title" content="هل تستطيع إصلاح هذا الخطأ؟">
+<meta property="og:description" content="تحدٍّ برمجي من Bug Hunter. العبه من المتصفح مباشرةً، دون تنزيل.">
+<meta property="og:image" content="https://amermdd2007-cell.github.io/bug/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.png">
+<style>
+  /* The game's own colors and corners (lib/theme.dart). */
+  :root {
+    --bg:#101113; --panel:#16181B; --code:#131416; --line:#272A2F; --line2:#3A3E45;
+    --text:#E7E4DC; --dim:#A19D93; --faint:#8A867C; --amber:#F2A93B; --green:#5DB97E; --red:#E5534B; --blue:#7BA6D6;
+    --mono:"IBM Plex Mono",ui-monospace,"Roboto Mono",Menlo,Consolas,monospace;
+  }
+  * { box-sizing:border-box; margin:0; }
+  html { color-scheme:dark; -webkit-text-size-adjust:100%; }
+  body { min-height:100vh; background:var(--bg); color:var(--text); font:400 16px/1.6 "Noto Sans Arabic","Segoe UI",system-ui,Tahoma,sans-serif; }
+  [hidden] { display:none !important; }
+  header { display:flex; align-items:center; gap:10px; max-width:520px; margin:0 auto; padding:12px 16px; border-bottom:1px solid var(--line); }
+  header img { width:32px; height:32px; border-radius:6px; }
+  header b { direction:ltr; font-size:16px; flex:1; text-align:start; }
+  main { max-width:520px; margin:0 auto; padding:22px 16px 40px; overflow:hidden; /* the pet's wings and confetti end here */ }
+  h1 { font-size:26px; line-height:1.4; font-weight:700; text-wrap:balance; }
+  p { text-wrap:pretty; }
+  .note { font:400 13px/1.6 var(--mono); color:var(--faint); }
+  [lang=ar] .note { font-family:inherit; }
+  .lead { color:var(--dim); margin-top:6px; }
+  .tag { display:inline-block; margin-top:16px; padding:3px 10px; border:1px solid var(--line2); border-radius:4px; font:500 13px/1.6 var(--mono); color:var(--dim); direction:ltr; }
+
+  button, a.btn { font:inherit; color:inherit; cursor:pointer; -webkit-tap-highlight-color:transparent; touch-action:manipulation; }
+  .btn { display:flex; align-items:center; justify-content:center; width:100%; min-height:52px; padding:8px 14px; border:1px solid var(--line2); border-radius:4px; background:transparent; font-size:16px; font-weight:600; text-decoration:none; text-align:center; }
+  .btn + .btn { margin-top:10px; }
+  .btn.main { background:var(--amber); border-color:var(--amber); color:var(--bg); }
+  .btn.play { color:var(--amber); }
+  .btn.quiet { color:var(--dim); }
+  .btn:active, .pick:active:not(:disabled) { background:#1D2024; }
+  .btn.main:active { background:#D9942E; }
+  :focus-visible { outline:2px solid var(--blue); outline-offset:3px; }
+  #lang { width:auto; min-height:36px; padding:2px 12px; border:1px solid var(--line); border-radius:4px; background:none; color:var(--dim); font-size:14px; }
+
+  .clock { display:flex; align-items:baseline; gap:12px; }
+  .clock output { font:700 40px/1.1 var(--mono); direction:ltr; font-variant-numeric:tabular-nums; }
+  .clock span { color:var(--dim); font-size:14px; flex:1; }
+  .clock i { font:700 18px/1 var(--mono); color:var(--red); direction:ltr; opacity:0; }
+  .clock i.hit { animation:hit .9s ease-out; }
+  @keyframes hit { 0% { opacity:0; transform:translateY(6px); } 15% { opacity:1; transform:none; } 70% { opacity:1; } 100% { opacity:0; } }
+
+  /* The pet stands at the end of a row, on top of the box under it. */
+  .stand { display:flex; align-items:flex-end; justify-content:space-between; gap:12px; }
+  .stand > :first-child { flex:1; min-width:0; }
+  .pet { position:relative; flex:none; width:88px; height:88px; margin-bottom:-14px; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+  .pet canvas { position:absolute; left:50%; bottom:-26px; width:168px; height:168px; margin-left:-84px; pointer-events:none; }
+
+  .task { margin-top:8px; }
+  .task > div { align-self:center; }
+  .task p + p { font-size:18px; font-weight:500; margin-top:2px; }
+  bdi.c { font-family:var(--mono); color:var(--amber); direction:ltr; }
+  .code { direction:ltr; margin-top:14px; padding:10px 0; background:var(--code); border:1px solid var(--line); border-radius:4px; overflow-x:auto; font:400 15px/1.7 var(--mono); }
+  .code div { display:flex; width:max-content; min-width:100%; padding-right:16px; white-space:pre; }
+  .code div::before { content:counter(n); counter-increment:n; width:48px; padding-right:12px; text-align:right; color:var(--faint); font-size:12.5px; line-height:2.05; flex:none; }
+  .code { counter-reset:n; }
+  .code .bug { background:rgba(229,83,75,.1); }
+  .code .bug u { text-decoration:underline wavy var(--red); text-underline-offset:4px; text-decoration-skip-ink:none; }
+  .code mark { background:var(--amber); color:var(--bg); font-weight:700; }
+  .k { color:#D99A5B; } .s { color:#93B676; } .n { color:#D8B46A; } .f { color:var(--blue); } .m { color:#8C887E; }
+  /* Before the start: the shape of the code, not the code. */
+  .code b { display:block; height:9px; margin:8px 0; border-radius:2px; background:var(--line); }
+
+  .picks { direction:ltr; display:grid; gap:10px; margin-top:16px; }
+  .pick { display:flex; gap:10px; width:100%; min-height:52px; padding:12px 14px; text-align:left; background:var(--code); border:1px solid var(--line2); border-radius:6px; font:600 16px/1.6 var(--mono); overflow-wrap:anywhere; white-space:pre-wrap; }
+  .pick::before { content:">"; color:var(--amber); font-weight:700; }
+  .pick.wrong { background:rgba(229,83,75,.08); border-color:rgba(229,83,75,.6); color:var(--faint); text-decoration:line-through var(--red); cursor:default; }
+  .pick.wrong::before { content:"\00d7"; color:var(--red); text-decoration:none; }
+
+  .race { display:grid; gap:10px; margin:24px 0 0; }
+  .race div { display:grid; grid-template-columns:72px 1fr 52px; align-items:center; gap:10px; font-size:14px; color:var(--dim); }
+  .race span { height:12px; border-radius:2px; background:var(--line2); transform-origin:right; }
+  [dir=ltr] .race span { transform-origin:left; }
+  .race .me span { background:var(--amber); }
+  .race em { font:700 16px/1 var(--mono); direction:ltr; color:var(--text); text-align:end; }
+  .race span { animation:grow .5s cubic-bezier(.2,.8,.2,1) both; }
+  @keyframes grow { from { transform:scaleX(0); } }
+  .why { margin:20px 0; padding:12px 14px; background:var(--panel); border:1px solid var(--line); border-radius:4px; }
+  .small { margin:10px 0 0; font-size:14px; color:var(--dim); }
+  @media (max-width:360px) { .code { font-size:14px; } .code div::before { width:34px; padding-right:10px; } }
+  @media (prefers-reduced-motion:reduce) { * { animation-duration:.01ms !important; } }
+</style>
+</head>
+<body>
+<header>
+  <img src="icon.png" alt="" width="32" height="32">
+  <b>Bug Hunter</b>
+  <button id="lang" type="button"></button>
+</header>
+<main>
+  <section id="intro">
+    <p class="note" id="i-note"></p>
+    <h1 id="i-title"></h1>
+    <p class="lead" id="i-lead"></p>
+    <div class="stand"><div><span class="tag" id="i-tag"></span></div><div class="pet" id="pet-intro"><canvas id="pet" aria-hidden="true"></canvas></div></div>
+    <div class="code" id="i-code" aria-hidden="true"></div>
+    <div style="height:16px"></div>
+    <button class="btn main" id="start" type="button"></button>
+  </section>
+
+  <section id="play" hidden>
+    <div class="clock"><output id="time">0.0s</output><span id="goal"></span><i id="plus" aria-hidden="true">+5s</i></div>
+    <div class="task stand"><div><p class="note" id="p-note"></p><p id="task"></p></div><div class="pet" id="pet-play"></div></div>
+    <div class="code" id="code"></div>
+    <div class="picks" id="picks"></div>
+    <p class="small" id="p-say" role="status"></p>
+  </section>
+
+  <section id="done" hidden>
+    <div class="stand"><div><p class="note" id="d-note" style="color:var(--green)"></p><h1 id="d-title" tabindex="-1" style="outline:0"></h1></div><div class="pet" id="pet-done"></div></div>
+    <div class="race" id="race"></div>
+    <div class="why"><p class="note" id="w-note"></p><p id="why"></p></div>
+    <a class="btn main" id="get" href="https://play.google.com/store/apps/details?id=com.amer.bughunter"></a>
+    <button class="btn play" id="next" type="button"></button>
+    <button class="btn quiet" id="share" type="button"></button>
+    <p class="small" id="d-small"></p>
+  </section>
+</main>
+<script>
+(function () {
+  'use strict';
+  // [track, name, first level id, last level id], filled in by tool/build_site.dart.
+  var TRACKS = [["cpp","C++",331,442],["python","Python",31,50],["js","JavaScript",51,70],["sql","SQL",71,85],["linux","Linux",86,100],["cyber","Cyber",101,120],["java","Java",121,150],["csharp","C#",151,180],["go","Go",181,210],["kotlin","Kotlin",211,240],["php","PHP",241,270],["dart","Dart",271,300],["algo","Algorithms",301,330]];
+  var STORE = 'https://play.google.com/store/apps/details?id=com.amer.bughunter';
+  var HERE_MAX = 5; // levels to play on this page; the rest are in the game
+
+  var T = {
+    ar: {
+      lang: 'EN', challenge: '// تحدٍّ من صديقك', invite: '// دعوة', any: '// تحدٍّ',
+      beat: function (t) { return 'صديقك حلّ هذه المرحلة في ' + secsAr(t); },
+      beatLead: 'هل تسبقه؟ يبدأ الوقت عندما تضغط، ولكل إجابة خاطئة 5 ثوانٍ إضافية.',
+      invited: 'دعاك صديقك إلى Bug Hunter', invitedLead: 'لعبة تتعلّم فيها البرمجة بإصلاح أخطاء حقيقية. جرّب مرحلة الآن، دون تنزيل.',
+      open: 'هل تستطيع إصلاح هذا الخطأ؟', openLead: 'يبدأ الوقت عندما تضغط، ولكل إجابة خاطئة 5 ثوانٍ إضافية.',
+      level: function (name, n) { return name + ' · level ' + n; },
+      start: 'ابدأ', loading: 'جارٍ التحميل…', failed: 'تعذّر التحميل. اضغط للمحاولة مرة أخرى',
+      goal: function (t) { return 'وقت صديقك ' + t + 's'; }, task: '// المهمة', wrong: 'إجابة خاطئة. حاول مرة أخرى.',
+      passed: '// تم الإصلاح', won: 'سبقت صديقك!', lost: 'صديقك أسرع هذه المرة', tie: 'تعادلتما!',
+      solved: function (t) { return 'أحسنت! أصلحته في ' + secsAr(t); }, me: 'أنت', friend: 'صديقك', why: '// لماذا؟',
+      get: 'نزّل اللعبة مجانًا', web: 'العب اللعبة كاملة من المتصفح', next: 'المرحلة التالية', more: 'بقية المراحل في اللعبة',
+      share: 'تحدَّ صديقًا', copied: 'نُسخ الرابط. أرسله لصديقك', gift: 'نزّلها من هذا الزر وسجّل الدخول، ولك ولصديقك مفاتيح هدية.',
+      android: 'اللعبة على المتجر متوفرة لأندرويد فقط حاليًا.',
+      text: function (t) { return 'أصلحتُ هذا الخطأ في ' + secsAr(t) + '. هل تسبقني؟'; }
+    },
+    en: {
+      lang: 'العربية', challenge: '// a challenge from your friend', invite: '// an invite', any: '// a challenge',
+      beat: function (t) { return 'Your friend solved this level in ' + t + (t === 1 ? ' second' : ' seconds'); },
+      beatLead: 'Can you beat that? The clock starts when you tap, and each wrong answer adds 5 seconds.',
+      invited: 'Your friend invited you to Bug Hunter', invitedLead: 'A game where you learn to code by fixing real bugs. Try a level right here, nothing to install.',
+      open: 'Can you fix this bug?', openLead: 'The clock starts when you tap, and each wrong answer adds 5 seconds.',
+      level: function (name, n) { return name + ' · level ' + n; },
+      start: 'Start', loading: 'Loading…', failed: 'Could not load. Tap to try again',
+      goal: function (t) { return "Your friend's time: " + t + 's'; }, task: '// task', wrong: 'Wrong answer. Try again.',
+      passed: '// fixed', won: 'You beat your friend!', lost: 'Your friend was faster this time', tie: "It's a tie!",
+      solved: function (t) { return 'Well done! Fixed in ' + t + (t === 1 ? ' second' : ' seconds'); }, me: 'You', friend: 'Friend', why: '// why?',
+      get: 'Get the game, free', web: 'Play the full game in the browser', next: 'Next level', more: 'The other levels are in the game',
+      share: 'Challenge a friend', copied: 'Link copied. Send it to your friend', gift: 'Install it from this button and sign in: you and your friend both get free keys.',
+      android: 'The store version is only for Android for now.',
+      text: function (t) { return 'I fixed this bug in ' + t + (t === 1 ? ' second' : ' seconds') + '. Can you beat me?'; }
+    }
+  };
+  function secsAr(n) { return n === 1 ? 'ثانية واحدة' : n === 2 ? 'ثانيتين' : n <= 10 ? n + ' ثوانٍ' : n + ' ثانية'; }
+
+  // ---------- the link: c = level, t = the friend's seconds, i = their invite code, l = language ----------
+  var q = new URLSearchParams(location.search);
+  var code = /^[A-HJ-NP-Z2-9]{6}$/.test((q.get('i') || '').toUpperCase()) ? q.get('i').toUpperCase() : '';
+  var id = trackOf(+q.get('c')) ? +q.get('c') : 0;
+  var target = id && +q.get('t') >= 1 && +q.get('t') <= 999 ? Math.floor(+q.get('t')) : 0;
+  var invited = !id && !!code;
+  if (!id) id = TRACKS[0][2];
+  var lang = q.get('l') === 'en' ? 'en' : 'ar';
+  var ua = navigator.userAgent, android = /Android/i.test(ua), iphone = /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  var level, began = 0, extra = 0, timer = 0, used = 0, solvedHere = 0, loading = {};
+
+  function $(x) { return document.getElementById(x); }
+  function trackOf(n) { return TRACKS.filter(function (t) { return n >= t[2] && n <= t[3]; })[0]; }
+  function show(name) { ['intro', 'play', 'done'].forEach(function (s) { $(s).hidden = s !== name; }); $('pet-' + name).appendChild(pet.canvas); scrollTo(0, 0); }
+
+  function load(n) {
+    var t = trackOf(n)[0];
+    if (!loading[t]) {
+      loading[t] = fetch('levels/' + t + '.json').then(function (r) { if (!r.ok) throw r.status; return r.json(); });
+      loading[t].catch(function () { delete loading[t]; });
+    }
+    return loading[t].then(function (all) { return all[n]; });
+  }
+
+  // ---------- the pet, drawn by pet.js as in the game; the page works without it ----------
+  var pet = { canvas: $('pet'), next: ['wave'], rest: 'idle', move: 'idle', since: 0, last: null, was: null, calm: window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches };
+  function act(moves, rest) { pet.next = moves; pet.rest = rest || 'idle'; if (window.Pet) { turn(); if (pet.calm) draw(600); } }
+  function turn() { pet.move = pet.next.shift() || pet.rest; pet.was = pet.last; pet.since = 0; }
+  function draw(ms) {
+    var P = window.Pet, now = ms / 1000, m = P.MOVES[pet.move], t, w, p, d = devicePixelRatio || 1, size = 168 * d, x = pet.canvas.getContext('2d');
+    if (!pet.since) pet.since = now;
+    t = pet.calm ? .6 : now - pet.since;
+    if (!m.loop && pet.move !== 'idle' && t > m.len || pet.move === 'point' && t > 3) { turn(); return draw(ms); }
+    if (pet.move === 'idle' && t > 4 && !$('intro').hidden) { act(['point']); return draw(ms); } // shows where to start
+    p = P.alive(P.moveAt(pet.move, t, 90), 4, 'happy', now, pet.move === 'idle' ? 0 : 1); w = Math.min(1, t / .2);
+    if (pet.was && w < 1) p = P.mix(pet.was, p, w * w * (3 - 2 * w));
+    pet.last = p;
+    if (pet.canvas.width !== Math.round(size)) pet.canvas.width = pet.canvas.height = Math.round(size);
+    x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, size + 1, size + 1); x.scale(size / 700, size / 700); x.translate(100, 150);
+    P.drawPet(x, 4, p, now);
+  }
+  function live(ms) { draw(ms); requestAnimationFrame(live); }
+  ['intro', 'play', 'done'].forEach(function (s) { $('pet-' + s).onclick = function () { if (window.Pet) act([['jump', 'laugh', 'spin', 'wink', 'love'][Math.floor(Math.random() * 5)]], pet.rest); }; });
+  (function () {
+    var s = document.createElement('script');
+    s.src = 'pet.js'; s.onload = function () { if (window.Pet) { turn(); pet.calm ? draw(600) : requestAnimationFrame(live); } };
+    document.body.appendChild(s);
+  })();
+
+  // ---------- code ----------
+  var KEYS = /^(int|long|short|double|float|char|bool|boolean|void|auto|const|static|unsigned|signed|string|String|var|let|val|fun|func|function|final|late|if|else|for|while|do|switch|case|default|break|continue|return|new|delete|class|struct|public|private|protected|virtual|override|this|true|false|null|nullptr|try|catch|throw|using|namespace|include|import|package|async|await|enum|interface|extends|implements|typeof|echo|foreach|in|of|def|elif|and|or|not|is|None|True|False|pass|lambda|with|as|from|print|range|len|SELECT|FROM|WHERE|INSERT|INTO|VALUES|UPDATE|SET|DELETE|JOIN|ON|GROUP|BY|ORDER|HAVING|AND|OR|NOT|NULL|AS|LIMIT|COUNT|DISTINCT|CREATE|TABLE)$/;
+  var NAMES = /^(cout|cin|endl|printf|scanf|console|log|System|println|fmt|std)$/;
+  var TOKEN = /(\/\/.*$|#.*$|"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|\b\d+(?:\.\d+)?\b|[A-Za-z_]\w*|\s+|.)/g;
+  function paint(into, text) {
+    (text.match(TOKEN) || []).forEach(function (t) {
+      var c = /^\/\//.test(t) || (t[0] === '#' && t.indexOf('#include') !== 0) ? 'm' : t[0] === '#' ? 'k' : /^["']/.test(t) ? 's' : /^\d/.test(t) ? 'n' : KEYS.test(t) ? 'k' : NAMES.test(t) ? 'f' : '';
+      var s = document.createElement('span');
+      s.className = c; s.textContent = t; into.appendChild(s);
+    });
+  }
+  function drawCode(box, lv, hidden) {
+    box.textContent = '';
+    box.hidden = lv.code.trim() === '____';
+    lv.code.split('\n').forEach(function (line, n) {
+      var row = document.createElement('div');
+      if (hidden) {
+        var bar = document.createElement('b'), lead = line.length - line.trimStart().length;
+        bar.style.width = Math.max(12, line.trim().length * 8) + 'px'; bar.style.marginLeft = lead * 8 + 'px';
+        row.appendChild(bar);
+      } else {
+        var hole = line.split('____'), bug = n === lv.bug, into = document.createElement(bug && hole.length < 2 ? 'u' : 'span');
+        if (bug) row.className = 'bug';
+        hole.forEach(function (part, i) {
+          if (i) { var m = document.createElement('mark'); m.textContent = ' ?? '; into.appendChild(m); }
+          paint(into, part);
+        });
+        row.appendChild(into);
+      }
+      box.appendChild(row);
+    });
+  }
+
+  // ---------- screens ----------
+  function words() {
+    var w = T[lang], t = trackOf(id);
+    document.documentElement.lang = lang; document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+    $('lang').textContent = w.lang;
+    $('i-note').textContent = target ? w.challenge : invited ? w.invite : w.any;
+    $('i-title').textContent = target ? w.beat(target) : invited ? w.invited : w.open;
+    $('i-lead').textContent = target ? w.beatLead : invited ? w.invitedLead : w.openLead;
+    $('i-tag').textContent = w.level(t[1], level ? level.n : id - t[2] + 1);
+    $('start').textContent = level ? w.start : w.loading;
+    $('goal').textContent = target ? w.goal(target) : '';
+    $('p-note').textContent = w.task; $('w-note').textContent = w.why;
+    if (level) { $('task').innerHTML = level.task[lang]; $('why').innerHTML = level.why[lang]; }
+    if (used) result();
+  }
+
+  function begin() {
+    if (!level) return ready();
+    extra = 0; used = 0;
+    $('p-say').textContent = ''; $('plus').className = '';
+    drawCode($('code'), level);
+    $('picks').textContent = '';
+    level.picks.forEach(function (text, n) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'pick'; b.textContent = text;
+      b.onclick = function () { n === level.right ? finish() : miss(b); };
+      $('picks').appendChild(b);
+    });
+    words(); show('play'); act(['idea'], 'think');
+    began = performance.now();
+    clearInterval(timer); timer = setInterval(tick, 100); tick();
+  }
+  function seconds() { return (performance.now() - began) / 1000 + extra; }
+  function tick() { $('time').textContent = seconds().toFixed(1) + 's'; }
+  function miss(b) {
+    b.disabled = true; b.className = 'pick wrong'; extra += 5; tick();
+    $('p-say').textContent = T[lang].wrong; act(['oops'], 'think');
+    var p = $('plus'); p.className = ''; void p.offsetWidth; p.className = 'hit';
+  }
+  function finish() {
+    clearInterval(timer);
+    used = Math.max(1, Math.round(seconds())); solvedHere++;
+    result(); show('done'); $('d-title').focus(); act(target && used > target ? ['cheer'] : ['cheer', 'clap']);
+  }
+
+  function result() {
+    var w = T[lang], race = $('race');
+    $('d-note').textContent = w.passed;
+    $('d-title').textContent = !target ? w.solved(used) : used < target ? w.won : used > target ? w.lost : w.tie;
+    race.textContent = ''; race.hidden = !target;
+    if (target) [['me', w.me, used], ['', w.friend, target]].forEach(function (r) {
+      var row = document.createElement('div'), name = document.createElement('p'), bar = document.createElement('span'), t = document.createElement('em');
+      row.className = r[0]; name.textContent = r[1]; t.textContent = r[2] + 's';
+      bar.style.width = Math.max(4, 100 * r[2] / Math.max(used, target)) + '%';
+      row.append(name, bar, t); race.appendChild(row);
+    });
+    var more = solvedHere < HERE_MAX && id < trackOf(id)[3];
+    $('get').textContent = android ? w.get : w.web;
+    $('get').href = android ? play() : 'play/?l=' + lang;
+    $('next').hidden = !more; $('next').textContent = w.next;
+    $('share').textContent = w.share;
+    $('d-small').textContent = android ? (code ? w.gift : more ? '' : w.more) : iphone ? w.android : '';
+  }
+
+  // Google Play, straight in its app; the friend's code travels with the install.
+  function play() {
+    var from = 'utm_source=friend&utm_medium=' + (q.get('c') ? 'challenge' : 'invite') + (q.get('c') ? '&c=' + id : '') + (code ? '&i=' + code : '');
+    var url = STORE + '&referrer=' + encodeURIComponent(from);
+    return 'intent://' + url.slice(8) + '#Intent;scheme=https;action=android.intent.action.VIEW;package=com.android.vending;S.browser_fallback_url=' + encodeURIComponent(url) + ';end';
+  }
+
+  function share() {
+    act(['love']);
+    var w = T[lang], url = location.origin + location.pathname + '?c=' + id + '&t=' + used + (code ? '&i=' + code : '') + (lang === 'en' ? '&l=en' : '');
+    if (navigator.share) { navigator.share({ text: w.text(used) + '\n' + url }).catch(function () {}); return; }
+    var t = document.createElement('textarea');
+    t.value = w.text(used) + '\n' + url; t.style.cssText = 'position:fixed;top:0;opacity:0';
+    document.body.appendChild(t); t.select();
+    var ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
+    t.remove();
+    if (ok) $('share').textContent = w.copied; else if (navigator.clipboard) navigator.clipboard.writeText(t.value).then(function () { $('share').textContent = w.copied; });
+  }
+
+  function ready() {
+    $('start').textContent = T[lang].loading;
+    return load(id).then(function (lv) { level = lv; drawCode($('i-code'), lv, true); words(); }, function () { $('start').textContent = T[lang].failed; });
+  }
+
+  $('start').onclick = begin;
+  $('next').onclick = function () {
+    var n = id + 1;
+    load(n).then(function (lv) { id = n; level = lv; target = 0; begin(); });
+  };
+  $('share').onclick = share;
+  $('lang').onclick = function () { lang = lang === 'ar' ? 'en' : 'ar'; words(); };
+  words(); ready();
+})();
+</script>
+</body>
+</html>
