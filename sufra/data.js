@@ -61,7 +61,7 @@ function cleanOrder(o) {
     });
     lines.push({ i: l.i, q: l.q, o: opts, n: String(l.n || '').slice(0, 140) });
   }
-  return { id: o.id, table: o.table, lines, status: o.status, paid: o.paid === true, rev: Number(o.rev) || 1, at: Number(o.at) || Date.now() };
+  return { id: o.id, table: o.table, lines, status: o.status, paid: o.paid === true, rev: Number(o.rev) || 1, at: Number(o.at) || Date.now(), readyAt: Number(o.readyAt) || 0 };
 }
 const STATUS = ['new', 'accepted', 'cooking', 'ready', 'done', 'rejected'];
 const orderNo = id => String(parseInt(id.slice(-4), 36) % 900 + 100);
