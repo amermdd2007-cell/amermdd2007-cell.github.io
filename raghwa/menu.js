@@ -52,10 +52,11 @@ function setStage() {
 }
 // bubbles leave the cup and settle into the shape of the name, then the solid letters take over
 let foamRun = 0;
-async function foamName() {
+async function foamName(wait = 0) {
   const h = $('#hero'), T = $('#shopName'), cv = $('#bubbles'), run = ++foamRun; if (calm) return h.classList.remove('wait');
   h.classList.add('wait'); const done = () => { if (run === foamRun) h.classList.remove('wait'); }; setTimeout(done, 4500);   // whatever happens, the name shows
   try {
+    if (wait) { await new Promise(r => setTimeout(r, wait)); if (run !== foamRun) return; }
     await Promise.race([document.fonts.load('800 100px Baloo', SHOP.name[L]), new Promise(r => setTimeout(r, 1200))]);
     const H = h.getBoundingClientRect(), b = T.getBoundingClientRect(), D = Math.min(2, devicePixelRatio || 1), W = Math.ceil(b.width), Q = Math.ceil(b.height), cs = getComputedStyle(T);
     const o = document.createElement('canvas'); o.width = W; o.height = Q; const x = o.getContext('2d', { willReadFrequently: true }); x.font = `800 ${cs.fontSize} Baloo`; x.textAlign = 'center'; x.direction = L ? 'ltr' : 'rtl'; x.fillStyle = '#000';
@@ -121,11 +122,53 @@ function fly(src, from, to) {
   const pos = p => { const q = 1 - p; return `translate(${q * q * from.x + 2 * q * p * mid.x + p * p * end.x}px,${q * q * from.y + 2 * q * p * mid.y + p * p * end.y}px) rotate(${-24 * Math.sin(p * 3.14)}deg) scale(${1 - .88 * p})`; };
   return c.animate([...Array(21)].map((_, i) => ({ transform: pos(i / 20) })), { duration: 720, easing: 'cubic-bezier(.5,.05,.5,1)' }).finished.catch(() => {}).then(() => c.remove());
 }
-// milk foam rises over the page, the language changes behind it, and it drains away
+// changing the language: coffee pours in from the button and fills the screen, the new language's name
+// lands on it, and it all drains away from a page that is already translated
 let foaming = false;
-async function foam(change) {
-  if (foaming) return; if (calm) return change(); foaming = true; const w = document.createElement('div'); w.className = 'foam'; document.body.append(w);
-  try { await w.animate([{ transform: 'translateY(110%)' }, { transform: 'none' }], { duration: 520, easing: 'cubic-bezier(.5,0,.2,1)', fill: 'both' }).finished; change(); await w.animate([{ transform: 'none' }, { transform: 'translateY(-110%)' }], { duration: 620, delay: 60, easing: 'cubic-bezier(.6,0,.3,1)', fill: 'both' }).finished; } finally { w.remove(); foaming = false; }
+async function flood(change, word, from) {
+  if (foaming) return; if (calm || document.hidden) return change(); foaming = true;
+  const box = document.createElement('div'); box.className = 'pour'; box.innerHTML = `<canvas></canvas><b>${word}</b>`; document.body.append(box);
+  const cv = box.firstChild, label = box.lastChild, g = cv.getContext('2d'), W = innerWidth, H = innerHeight, D = Math.min(1.5, devicePixelRatio || 1); cv.width = W * D; cv.height = H * D; g.scale(D, D);
+  const b = from.getBoundingClientRect(), sx = b.x + b.width / 2, sy = b.y + b.height / 2, side = sx < W / 2 ? 1 : -1, wide = Math.max(1, Math.min(2, W / 500));
+  const LAYERS = [['#fff4f5', 0], ['#dba873', 62], ['#a9683a', 130], ['#54230f', 215]], TOP = -330, RISE = .82, HOLD = .62, FALL = .85, drops = [];
+  const spill = (x, y, n, k = 1) => { for (let q = 0; q < n; q++) drops.push({ x: x + (Math.random() - .5) * 60, y, vx: (Math.random() - .5) * 620 * k, vy: -(260 + Math.random() * 720) * k, r: 4 + Math.random() ** 2 * 17, c: LAYERS[q % 4][0] }); };
+  let changed = false, shown2 = false, last = 0, t0 = 0;
+  // the stream, thick and dark, out of the button that was pressed
+  const stream = (t, top) => {
+    const tail = Math.max(sy, t > .5 ? (t - .5) / .24 * H : 0), head = Math.min(top + 30, sy + t / .16 * H), w0 = 30 * wide; if (head <= tail) return;
+    g.fillStyle = '#54230f'; g.beginPath();
+    for (let q = 0; q <= 16; q++) { const Y = tail + (head - tail) * q / 16; g.lineTo(sx - w0 * (.55 + .2 * Math.sin(Y * .018 - t * 20)), Y); }
+    for (let q = 16; q >= 0; q--) { const Y = tail + (head - tail) * q / 16; g.lineTo(sx + w0 * (.55 + .2 * Math.sin(Y * .021 - t * 18 + 2)), Y); }
+    g.fill(); if (t < .5) { g.beginPath(); g.arc(sx, sy, Math.min(b.width * .62, t * 700), 0, 7); g.fill(); }
+  };
+  try {
+    await new Promise(ok => {
+      const stop = setTimeout(ok, 6000), f = now => {
+        t0 ||= now; const t = (now - t0) / 1000, dt = Math.min(.034, (now - last) / 1000 || .016); last = now; g.clearRect(0, 0, W, H);
+        const falling = t > RISE + HOLD, u = falling ? Math.min(1, (t - RISE - HOLD) / FALL) : Math.max(0, Math.min(1, (t - .14) / (RISE - .14)));
+        const e = falling ? u * u * (1.6 - .6 * u) : u < .5 ? 2 * u * u : 1 - (2 - 2 * u) ** 2 / 2, y = falling ? TOP + (H + 130 - TOP) * e : H + 70 + (TOP - H - 70) * e;
+        const lean = side * (falling ? -1 : 1) * Math.sin(Math.min(1, u * 1.1) * Math.PI) * H * .13, amp = 13 + 20 * Math.sin(u * Math.PI);
+        const at = (x, k) => y + LAYERS[k][1] + (x / W - .5) * lean * 2 + Math.sin(x * .017 / wide + t * 8 + k * 1.3) * amp + Math.sin(x * .031 / wide - t * 6 + k) * amp * .4;
+        if (t < RISE * .9) { stream(t, at(sx, 0)); if (t > .16 && Math.random() < .75) spill(sx, at(sx, 0), 3); }
+        LAYERS.forEach(([c], k) => {
+          g.fillStyle = c; g.beginPath(); g.moveTo(-20, H + 20); for (let x = -20; x <= W + 20; x += 12) g.lineTo(x, at(x, k)); g.lineTo(W + 20, H + 20); g.fill();
+          if (!k) { const q = 34 * wide; for (let x = -q, n = 0; x < W + q; x += q * .8, n++) { g.beginPath(); g.arc(x, at(x, 0) + 5, q * (.52 + .26 * Math.abs(Math.sin(n * 2.4))), 0, 7); g.fill(); } }
+        });
+        for (const p of drops) { p.vy += 1900 * dt; p.x += p.vx * dt; p.y += p.vy * dt; if (p.y < H + 30) { g.beginPath(); g.arc(p.x, p.y, p.r, 0, 7); g.fillStyle = p.c; g.fill(); } }
+        if (t >= RISE && !changed) { changed = true; change(); label.classList.add('on'); navigator.vibrate?.(22); }
+        if (falling && !shown2) { shown2 = true; label.classList.add('off'); revealPage(); }
+        if (falling && u < .8 && Math.random() < .5) spill(Math.random() * W, at(W / 2, 0), 2, .6);
+        if (falling && u >= 1 && drops.every(p => p.y > H)) { clearTimeout(stop); ok(); } else if (box.isConnected) requestAnimationFrame(f);
+      };
+      requestAnimationFrame(f);
+    });
+  } finally { if (!changed) change(); if (!shown2) revealPage(); box.remove(); foaming = false; }
+}
+// what the draining coffee uncovers comes in with a bounce
+function revealPage() {
+  drawMenu(true); foamName(420); setTimeout(() => { hero.side = -(hero.side || 1); hero.slam(1); }, 560);
+  $$('#rail .it').slice(0, 4).forEach((e, n) => e.animate([{ transform: 'translateY(90px) rotate(8deg)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 650, delay: 420 + n * 80, easing: 'cubic-bezier(.2,1.5,.4,1)', fill: 'backwards' }));
+  $('.brand p').animate([{ transform: 'translateY(34px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 600, delay: 1500, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'backwards' });
 }
 let toastT;
 const canPop = 'showPopover' in HTMLElement.prototype; if (!canPop) $('#toast').style.display = 'none';
@@ -275,7 +318,7 @@ document.addEventListener('click', e => {
   if (q('[data-cat]')) $('#c-' + q('[data-cat]').dataset.cat).scrollIntoView({ behavior: calm ? 'auto' : 'smooth' });
 });
 $('#cupBtn').onclick = () => openItem(SHOW[at], $('#cup'));
-$('#langBtn').onclick = () => foam(() => { L = 1 - L; save(); drawPage(); foamName(); });
+$('#langBtn').onclick = e => flood(() => { L = 1 - L; save(); drawPage(false); if (!calm) $('#hero').classList.add('wait'); }, L ? 'عربي' : 'English', e.currentTarget);
 $('#tableBtn').onclick = () => pickTable();
 
 hero = new Cup($('#cup'), fresh(SHOW[0]), { take: take(), zoom: 1.12, straw: '#fff' }); if (!calm) hero.n.fill = 0;
