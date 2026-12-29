@@ -292,7 +292,7 @@ function showOrder(update) {
     keep.dataset.s = s; keep.querySelector('.hd').innerHTML = head; const sc = d.querySelector('.scroll'), y = sc.scrollTop; sc.innerHTML = rest; sc.scrollTop = y;
   } else {
     d.innerHTML = `${X()}<div class="trk" data-s="${s}" style="--tint:${byId[hero.i].tint}" role="status"><div class="hd">${head}</div>${food ? `<img src="${sweetURL(hero.i)}" alt="">` : '<canvas width="640" height="800"></canvas>'}</div><div class="scroll">${rest}</div><div class="buy"><button class="go mid" data-more>${t('more')}</button></div>`;
-    brew = food ? null : new Cup(d.querySelector('canvas'), hero, { take: away, fill: .04, zoom: away ? 1.12 : iced(hero) ? 1.1 : 1.25 }); if (brew) Live.add(brew);
+    brew = food ? null : new Cup(d.querySelector('canvas'), hero, { take: away, fill: .04, zoom: Math.min(away ? 1.12 : iced(hero) ? 1.1 : 1.25, 440 / (look(hero, away).n.h + (iced(hero) ? 94 : 20))) }); if (brew) Live.add(brew);
   }
   open(d); if (brew) { brew.to.n.steam = s === 'sending' || s === 'new' ? 0 : iced(hero) ? 0 : 1; brew.to.n.ice = iced(hero) && S[2] > .3 && look(hero, away).n.ice ? 1 : 0; brew.to.n.lid = away && S[2] === 1 ? 1 : 0; for (const k of ['straw', 'mint', 'slice', 'whip', 'drip', 'dust', 'art']) brew.to.n[k] = S[2] === 1 ? look(hero, away).n[k] : 0; brew.level(S[2]); if (!keep) for (const k of ['lid', 'straw', 'mint', 'slice', 'whip', 'drip', 'dust', 'art', 'ice']) brew.n[k] = 0; if (calm) { Object.assign(brew.n, brew.to.n); brew.draw(); } }
   if (s === 'ready' && prev !== 'ready') navigator.vibrate?.([80, 60, 80]);

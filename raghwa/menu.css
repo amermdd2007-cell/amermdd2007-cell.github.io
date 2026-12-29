@@ -113,7 +113,7 @@ textarea{width:100%;border:0;background:var(--milk);border-radius:24px;padding:1
 .tk{width:100%;min-height:60px;border-radius:30px;background:var(--rose);font-weight:600;margin-top:12px}
 /* the order being made */
 .trk{--tint:#f3c08a;min-height:0;background:var(--tint);text-align:center;flex:0 0 clamp(320px,50dvh,470px);display:flex;flex-direction:column;align-items:center;padding:calc(18px + env(safe-area-inset-top)) 64px 0;transition:background-color .7s;border-radius:0 0 40px 40px;overflow:clip;position:relative}
-.trk h2{font-size:31px;line-height:1.15}.trk>p{font-size:15.5px}.trk canvas{flex:1 1 0;min-height:0;aspect-ratio:4/5;margin-top:-34px;object-fit:contain}.trk img{flex:1 1 0;min-height:0;padding:14px 0;object-fit:contain}
+.trk h2{font-size:31px;line-height:1.15}.trk>p{font-size:15.5px}.trk canvas{flex:1 1 0;min-height:0;aspect-ratio:4/5;margin-top:4px;object-fit:contain;-webkit-mask:linear-gradient(#0000,#000 9%);mask:linear-gradient(#0000,#000 9%)}.trk img{flex:1 1 0;min-height:0;padding:14px 0;object-fit:contain}
 .trk[data-s=ready] canvas,.trk[data-s=ready] img{animation:hop .9s var(--spring)}@keyframes hop{30%{transform:translateY(-22px) rotate(-5deg)}60%{transform:rotate(4deg)}}
 .num{font:800 58px/1 var(--big);color:var(--ink);display:block;letter-spacing:.02em}
 .trk[data-s=ready] .num{animation:beatn 1s var(--spring) infinite}@keyframes beatn{50%{transform:scale(1.12)}}
