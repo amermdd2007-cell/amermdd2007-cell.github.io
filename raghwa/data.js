@@ -21,11 +21,11 @@ const CATS = [
   { id: 'coffee', name: ['قهوة', 'Coffee'] }, { id: 'tea', name: ['ماتشا وشاي', 'Matcha and tea'] },
   { id: 'fresh', name: ['منعشات', 'Fresh and cold'] }, { id: 'sweet', name: ['حلو', 'Sweets'] },
 ];
-// tint: لون الخلفية. star: بيطلع بأول الصفحة. cold: دايماً بارد. def: خيار البداية
+// tint: لون الخلفية. star: بيطلع بالأكثر طلباً. cold: دايماً بارد. def: خيار البداية
 const ITEMS = [
   { id: 'latte', cat: 'coffee', price: 2.25, tint: '#f3c08a', star: 1, def: { temp: 1 }, name: ['لاتيه', 'Latte'], desc: ['إسبريسو وحليب مخفوق', 'Espresso and silky milk'], mods: ['temp', 'size', 'milk', 'shot', 'sugar', 'extra'] },
   { id: 'spanish', cat: 'coffee', price: 2.75, tint: '#ffcf8f', name: ['سبانش لاتيه', 'Spanish latte'], desc: ['إسبريسو وحليب مكثّف محلّى', 'Espresso with sweet condensed milk'], mods: ['temp', 'size', 'milk', 'shot', 'extra'] },
-  { id: 'cappuccino', cat: 'coffee', price: 2.25, tint: '#eebf9d', name: ['كابتشينو', 'Cappuccino'], desc: ['رغوة سميكة ورشّة كاكاو', 'Thick foam, dusted with cocoa'], mods: ['size', 'milk', 'shot', 'sugar', 'extra'] },
+  { id: 'cappuccino', cat: 'coffee', price: 2.25, tint: '#eebf9d', star: 1, name: ['كابتشينو', 'Cappuccino'], desc: ['رغوة سميكة ورشّة كاكاو', 'Thick foam, dusted with cocoa'], mods: ['size', 'milk', 'shot', 'sugar', 'extra'] },
   { id: 'macchiato', cat: 'coffee', price: 2.95, tint: '#ffbe6b', star: 1, def: { temp: 1, extra: [0] }, base: -.35, name: ['كراميل ماكياتو', 'Caramel macchiato'], desc: ['حليب وإسبريسو وخيوط كراميل', 'Milk, espresso and caramel'], mods: ['temp', 'size', 'milk', 'shot', 'extra'] },
   { id: 'mocha', cat: 'coffee', price: 2.75, tint: '#e3ae93', name: ['موكا', 'Mocha'], desc: ['إسبريسو وشوكولاتة غامقة وحليب', 'Espresso, dark chocolate and milk'], mods: ['temp', 'size', 'milk', 'shot', 'extra'] },
   { id: 'americano', cat: 'coffee', price: 1.75, tint: '#e9b694', name: ['أمريكانو', 'Americano'], desc: ['إسبريسو مع ماء', 'Espresso and water'], mods: ['temp', 'size', 'shot', 'sugar'] },
@@ -39,7 +39,7 @@ const ITEMS = [
   { id: 'lemon', cat: 'fresh', price: 2, tint: '#dcec8c', cold: 1, def: { sugar: 2 }, name: ['ليمون ونعنع', 'Lemon and mint'], desc: ['ليمون طازة ونعنع وثلج', 'Fresh lemon, mint and ice'], mods: ['size', 'sugar'] },
   { id: 'orange', cat: 'fresh', price: 2.25, tint: '#ffc668', cold: 1, name: ['برتقال طبيعي', 'Fresh orange'], desc: ['معصور وقت الطلب', 'Squeezed to order'], mods: ['size'] },
   { id: 'mango', cat: 'fresh', price: 3, tint: '#ffd45e', cold: 1, name: ['سموذي مانجا', 'Mango smoothie'], desc: ['مانجا مثلّجة ولبن', 'Frozen mango and yoghurt'], mods: ['size', 'sugar'] },
-  { id: 'cheesecake', cat: 'sweet', price: 3, tint: '#ffc2ca', food: 1, name: ['تشيز كيك توت', 'Berry cheesecake'], desc: ['قطعة باردة مع صوص توت', 'A chilled slice with berry sauce'] },
+  { id: 'cheesecake', cat: 'sweet', price: 3, tint: '#ffc2ca', star: 1, food: 1, name: ['تشيز كيك توت', 'Berry cheesecake'], desc: ['قطعة باردة مع صوص توت', 'A chilled slice with berry sauce'] },
   { id: 'brownie', cat: 'sweet', price: 2.5, tint: '#e6b59d', food: 1, name: ['براوني', 'Brownie'], desc: ['شوكولاتة غامقة، طري من جوّا', 'Dark chocolate, soft inside'], mods: ['warm'] },
   { id: 'cookie', cat: 'sweet', price: 1.5, tint: '#f7cd97', food: 1, name: ['كوكيز', 'Cookie'], desc: ['قطع شوكولاتة كبيرة', 'Big chocolate chunks'], mods: ['warm'] },
   { id: 'croissant', cat: 'sweet', price: 1.75, tint: '#ffd58c', food: 1, name: ['كرواسون زبدة', 'Butter croissant'], desc: ['مخبوز كل صبح', 'Baked every morning'], mods: ['warm'] },

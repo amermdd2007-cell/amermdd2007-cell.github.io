@@ -3,7 +3,7 @@ const CFG = window.MENU_CFG || {}, { store } = Bus;
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const WORDS = {
   table: ['طاولة', 'Table'], take: ['سفري', 'Takeaway'], pickTable: ['وين قاعد؟', 'Where are you sitting?'], pickHint: ['الرقم مكتوب على كرت الطاولة', 'The number is on the card at your table'], pickTake: ['بدي ياه سفري', 'I want it to go'],
-  make: ['جهّزه على كيفك', 'Make it yours'], again: ['نفس الطلب؟', 'The usual?'], redo: ['عيده', 'Repeat'], redoLong: ['عيد نفس الطلب', 'Order this again'], redoing: ['عم نبعت نفس الطلب', 'Sending the same order'], undo: ['تراجع', 'Undo'], undone: ['لغيناه', 'Cancelled'],
+  popular: ['الأكثر طلباً', 'Most ordered'], again: ['نفس الطلب؟', 'The usual?'], redo: ['عيده', 'Repeat'], redoLong: ['عيد نفس الطلب', 'Order this again'], redoing: ['عم نبعت نفس الطلب', 'Sending the same order'], undo: ['تراجع', 'Undo'], undone: ['لغيناه', 'Cancelled'],
   out: ['خلص اليوم', 'Sold out today'], note: ['ملاحظة للباريستا', 'Note for the barista'], add: ['أضف', 'Add'], cart: ['شوف الطلب', 'View order'], yours: ['طلبك', 'Your order'], total: ['المجموع', 'Total'], send: ['ابعت الطلب', 'Send order'],
   slow: ['النت ضعيف. طلبك محفوظ وبينبعت أول ما يرجع.', 'Weak connection. Your order is saved and will go when it returns.'], soldInCart: ['في صنف بطلبك خلص، شيله قبل ما تبعت', 'Something in your order sold out. Remove it to continue'],
   track: ['طلبي', 'My order'], help: ['شو بتحتاج؟', 'What do you need?'], waiter: ['نادي الجرسون', 'Call the waiter'], bill: ['بدي الحساب', 'Ask for the bill'], waiterOk: ['الجرسون جاي', 'Waiter on the way'], billOk: ['الحساب جاي', 'Bill on the way'], so: ['حسابك لهلأ', 'Your bill so far'],
@@ -37,39 +37,54 @@ const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 
 const words = l => esc([...picks(l, L), l.n].filter(Boolean).join(sep()));
 const thumb = l => `<span class="th" style="--tint:${byId[l.i].tint}"><img src="${pic(l, take())}" alt=""></span>`;
 
-/* ---------- first screen: one cup that refills with each drink ---------- */
-const stars = ITEMS.filter(i => i.star); let at = 0, auto = 0, hero;
-// the browser's own bar matches the page, in the light and in the dark version
-const night = matchMedia('(prefers-color-scheme:dark)'), paintBar = c => $('meta[name=theme-color]').content = night.matches && CSS.supports('color', 'color-mix(in srgb,red,blue)') ? getComputedStyle($('#hero')).backgroundColor : c;
-night.addEventListener?.('change', () => paintBar(stars[at].tint));
-function show(i, first) {
-  const av = stars.filter(s => !out.has(s.id)); if (!av.length) return;
-  at = (i + stars.length) % stars.length; while (out.has(stars[at].id)) at = (at + 1) % stars.length;
-  const it = stars[at], l = fresh(it.id), h = $('#hero');
-  h.style.setProperty('--tint', it.tint); paintBar(it.tint); if (night.matches) setTimeout(() => paintBar(it.tint), 950);   // once the page colour has settled
-  const n = $('.now'); n.innerHTML = `<h1 id="nowName">${it.name[L]}</h1><p id="nowDesc">${it.desc[L]}</p>`;
-  $('#make').innerHTML = `<span>${t('make')}</span><span>${money(unit(l), L)}</span>`; $('#cup').setAttribute('aria-label', it.name[L]);
-  $$('#dots button').forEach((b, k) => b.setAttribute('aria-current', k === at));
-  if (first) return; hero.take = take(); hero.set(l, 'drink');
+/* ---------- first screen: the pour, and foam that writes the name ---------- */
+const SHOW = ['cappuccino', 'karak', 'spanish', 'mocha']; let at = 0, auto = 0, hero;
+function next() {   // the cup in the middle refills with another drink
+  const av = SHOW.filter(i => !out.has(i)); if (!av.length) return; do at = (at + 1) % SHOW.length; while (out.has(SHOW[at]));
+  hero.take = take(); hero.set(fresh(SHOW[at]), 'drink'); $('#cupBtn').setAttribute('aria-label', byId[SHOW[at]].name[L]);
 }
 const stopAuto = () => { clearInterval(auto); auto = 0; };
-function drawDots() { $('#dots').innerHTML = stars.map((s, i) => { const c = look(fresh(s.id)).c; return `<button data-star="${i}" aria-label="${s.name[L]}" ${out.has(s.id) ? 'hidden' : ''}><i style="--a:${rgb(c.c1)};--b:${rgb(c.c3)}"></i></button>`; }).join(''); }
-{ let x0 = null, y0 = 0; const h = $('#hero');
-  h.addEventListener('pointerdown', e => { x0 = e.clientX; y0 = e.clientY; stopAuto(); });
-  h.addEventListener('pointerup', e => { if (x0 === null) return; const d = e.clientX - x0; if (Math.abs(d) > 40 && Math.abs(d) > Math.abs(e.clientY - y0)) show(at + (d > 0 === (document.dir === 'rtl') ? 1 : -1)); else if (e.target.id === 'cup') hero.wave = 14; x0 = null; }); h.addEventListener('pointercancel', () => x0 = null); }
+const startAuto = () => { if (!auto && !calm) auto = setInterval(() => { if (!document.hidden && !$('dialog[open]')) next(); }, 5600); };
+const BEAN = '<svg viewBox="0 0 60 44"><ellipse cx="30" cy="22" rx="28" ry="20" fill="#5b2712"/><ellipse cx="27" cy="17" rx="21" ry="12" fill="#8a4a25"/><path d="M4 25C16 12 26 32 36 21S50 14 56 18" fill="none" stroke="#33120a" stroke-width="4.5" stroke-linecap="round"/><path d="M14 11C20 6 28 5 35 6" fill="none" stroke="#c98a5e" stroke-width="3" stroke-linecap="round"/></svg>';
+function setStage() {
+  $('.beans').innerHTML = [[4, 14, 40, -30, .5], [17, 34, 27, 40, .9], [84, 8, 34, 24, .7], [93, 27, 25, -50, 1.1], [66, 33, 22, 70, .4], [33, 31, 20, 10, 1.3], [-2, 45, 30, 80, .8]].map(([x, y, w, r, k], i) => BEAN.replace('<svg', `<svg style="--x:${x}%;--y:${y}%;--w:${w}px;--r:${r}deg;--k:${k};--d:${.35 + i * .09}s"`)).join('');
+  $('.side.bake').src = sweetURL('croissant'); $('.side.cold').src = pic(fresh('berrymatcha'), take(), 480, '#fff');
+}
+// bubbles leave the cup and settle into the shape of the name, then the solid letters take over
+let foamRun = 0;
+async function foamName() {
+  const h = $('#hero'), T = $('#shopName'), cv = $('#bubbles'), run = ++foamRun; if (calm) return h.classList.remove('wait');
+  h.classList.add('wait'); const done = () => { if (run === foamRun) h.classList.remove('wait'); }; setTimeout(done, 4500);   // whatever happens, the name shows
+  try {
+    await Promise.race([document.fonts.load('800 100px Baloo', SHOP.name[L]), new Promise(r => setTimeout(r, 1200))]);
+    const H = h.getBoundingClientRect(), b = T.getBoundingClientRect(), D = Math.min(2, devicePixelRatio || 1), W = Math.ceil(b.width), Q = Math.ceil(b.height), cs = getComputedStyle(T);
+    const o = document.createElement('canvas'); o.width = W; o.height = Q; const x = o.getContext('2d', { willReadFrequently: true }); x.font = `800 ${cs.fontSize} Baloo`; x.textAlign = 'center'; x.direction = L ? 'ltr' : 'rtl'; x.fillStyle = '#000';
+    const mt = x.measureText(SHOP.name[L]), asc = mt.fontBoundingBoxAscent, des = mt.fontBoundingBoxDescent; x.fillText(SHOP.name[L], W / 2, (Q - asc - des) / 2 + asc);
+    const px = x.getImageData(0, 0, W, Q).data, step = Math.max(5, parseFloat(cs.fontSize) / 27), pts = []; const C = $('#cupBtn').getBoundingClientRect(), sx = C.x + C.width / 2 - H.x, sy = C.y + C.height * .56 - H.y;
+    for (let i = 0, y = step / 2; y < Q; y += step * .87, i++) for (let q = i % 2 * step / 2; q < W; q += step) if (px[((y | 0) * W + (q | 0)) * 4 + 3] > 120) pts.push({ x: b.x - H.x + q, y: b.y - H.y + y, r: step * (.62 + Math.random() * .3), d: .75 + (1 - y / Q) * .55 + Math.random() * .4, s: Math.random() * 6.3, a: 30 + Math.random() * 70, sx: sx + (Math.random() - .5) * C.width * .4 });
+    cv.width = H.width * D; cv.height = H.height * D; cv.style.opacity = 1; const g = cv.getContext('2d'), t0 = performance.now(), end = Math.max(...pts.map(p => p.d)) + 1.05;
+    await new Promise(ok => { const f = now => {
+      const t = (now - t0) / 1000; g.setTransform(D, 0, 0, D, 0, 0); g.clearRect(0, 0, H.width, H.height); if (run !== foamRun) return ok();
+      for (const p of pts) { const u = Math.min(1, (t - p.d) / .95); if (u <= 0) continue; const e = 1 - (1 - u) ** 3, w = (1 - e) * p.a; const X = p.sx + (p.x - p.sx) * e + Math.sin(p.s + u * 7) * w, Y = sy + (p.y - sy) * e, r = p.r * Math.min(1, .35 + u) * (u < 1 ? 1 : 1 + Math.max(0, .25 - (t - p.d - .95)) * .9);
+        g.beginPath(); g.arc(X, Y, r, 0, 7); g.fillStyle = u < .97 ? '#fff0f2' : '#fff'; g.fill(); if (r > 3.4 && u < .97) { g.beginPath(); g.arc(X - r * .3, Y - r * .3, r * .28, 0, 7); g.fillStyle = '#ffc9d2'; g.fill(); } }
+      if (t < end) requestAnimationFrame(f); else ok(); }; requestAnimationFrame(f); });
+  } catch {}
+  if (run === foamRun) { done(); cv.style.opacity = 0; }
+}
 
 /* ---------- drawing ---------- */
 const reveal = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.replace('pre', 'in'); reveal.unobserve(e.target); } }), { rootMargin: '0px 0px -3% 0px' });
 const tile = (it, n) => { const off = out.has(it.id); return `<button class="it ${off ? 'off' : ''} ${it.food ? 'food' : ''}" style="--tint:${it.tint};--i:${n % 2 * 80}ms" data-item="${it.id}"><img src="${pic(fresh(it.id), take())}" alt="" width="320" height="400"><b>${it.name[L]}</b><p>${it.desc[L]}</p><span class="pr">${off ? t('out') : `<span>${money(unit(fresh(it.id)), L)}</span><span class="plus">${ico.plus}</span>`}</span></button>`; };
 function drawMenu(animate) {
   $('#menu').innerHTML = CATS.map(c => `<section id="c-${c.id}"><h2>${c.name[L]}</h2><div class="grid">${ITEMS.filter(i => i.cat === c.id).map(tile).join('')}</div></section>`).join('');
-  if (animate && !calm) $$('.it').forEach(r => { r.classList.add('pre'); reveal.observe(r); });
+  if (animate && !calm) $$('#menu .it').forEach(r => { r.classList.add('pre'); reveal.observe(r); });
 }
+const drawRail = () => $('#rail').innerHTML = ITEMS.filter(i => i.star && !out.has(i.id)).map(tile).join('');
 function drawPage(animate = true) {
   document.documentElement.lang = L ? 'en' : 'ar'; document.documentElement.dir = L ? 'ltr' : 'rtl'; document.title = `${SHOP.name[L]} | ${L ? 'Menu' : 'المنيو'}`;
   $('#shopName').textContent = SHOP.name[L]; $('#langBtn').textContent = L ? 'العربية' : 'English'; $('#foot').textContent = t('foot'); $('#demoNote').textContent = t('demo');
   $('#tabs').innerHTML = CATS.map(c => `<button data-cat="${c.id}">${c.name[L]}</button>`).join('');
-  drawDots(); show(at, true); drawTable(); drawMenu(animate); drawAgain(); drawDock(); cur = ''; spy();
+  $('#shopLine').textContent = SHOP.line[L]; $('#popTitle').textContent = t('popular'); $('#cupBtn').setAttribute('aria-label', byId[SHOW[at]].name[L]); drawRail(); drawTable(); drawMenu(animate); drawAgain(); drawDock(); cur = ''; spy();
 }
 const drawTable = () => $('#tableBtn').innerHTML = table === null ? t('pickTable') : take() ? t('take') : `${t('table')} <b>${table}</b>`;
 const count = () => cart.reduce((s, l) => s + l.q, 0);
@@ -96,7 +111,7 @@ function spy() {
   const b = $(`[data-cat="${s.id.slice(2)}"]`), r = $('#tabs'); $$('#tabs button').forEach(x => x.setAttribute('aria-current', x === b));
   const d = b.getBoundingClientRect(), R = r.getBoundingClientRect(); r.scrollBy({ left: d.x + d.width / 2 - R.x - R.width / 2, behavior: calm ? 'auto' : 'smooth' });
 }
-addEventListener('scroll', () => tick ||= requestAnimationFrame(() => { tick = 0; spy(); if (scrollY > 80) stopAuto(); const p = scrollY > innerHeight * .4; if (p !== wasPast) { wasPast = p; if (table && !count() && !active().length) drawDock(); } }), { passive: true });
+addEventListener('scroll', () => tick ||= requestAnimationFrame(() => { tick = 0; spy(); if (scrollY > innerHeight) stopAuto(); else { startAuto(); if (!calm) $('#stage').style.setProperty('--sc', scrollY * .22); } const p = scrollY > innerHeight * .4; if (p !== wasPast) { wasPast = p; if (table && !count() && !active().length) drawDock(); } }), { passive: true });
 
 /* ---------- motion ---------- */
 function fly(src, from, to) {
@@ -139,7 +154,7 @@ function group(key, k, l) {
   return `<fieldset><legend>${g.name[L]}</legend><div class="opts ${key}">${g.opts.map((o, x) => `<label><input type="${g.pick === 'one' ? 'radio' : 'checkbox'}" name="g${k}" data-g="${k}" value="${x}" ${l.o[k].includes(x) ? 'checked' : ''}><span>${key === 'size' ? cupIcon(x) : key === 'sugar' ? `<i>${'<u></u>'.repeat(x)}</i>` : ''}${o[0][L]}${o[1] ? `<em><bdi dir="ltr">+${o[1].toFixed(2)}</bdi></em>` : ''}</span></label>`).join('')}</div></fieldset>`;
 }
 function openItem(id) {
-  if (out.has(id)) return toast(t('out')); stopAuto();
+  if (out.has(id)) return toast(t('out'));
   const it = byId[id], d = $('#itemDlg'); draft = fresh(id);
   d.innerHTML = `${X()}<div class="lab" style="--tint:${it.tint}">${it.food ? `<i class="glow"></i><img src="${sweetURL(id)}" alt="">` : '<canvas width="640" height="800"></canvas>'}</div><div class="scroll"><h2>${it.name[L]}</h2><p>${it.desc[L]}</p>${it.keys.map((k, n) => group(k, n, draft)).join('')}
     <textarea rows="1" maxlength="140" placeholder="${t('note')}" aria-label="${t('note')}"></textarea></div><div class="buy">${stepper(1)}<button class="go" id="addBtn"><span>${t('add')}</span><span id="addSum"><span>${money(unit(draft), L)}</span></span></button></div>`;
@@ -224,28 +239,28 @@ $('#orderDlg').addEventListener('click', e => { const b = e.target.closest('butt
 function pickTable(then) {
   const d = $('#tableDlg');
   d.innerHTML = `${X()}<div class="pad"><h2>${t('pickTable')}</h2><p>${t('pickHint')}</p><div class="keys">${[...Array(SHOP.tables)].map((_, i) => `<button data-t="${i + 1}" style="--n:${i}" aria-pressed="${i + 1 === table}">${i + 1}</button>`).join('')}</div><button class="tk" data-t="0" aria-pressed="${take()}">${t('pickTake')}</button></div>`;
-  open(d); d.querySelector('.pad').onclick = async e => { const b = e.target.closest('[data-t]'); if (!b) return; const was = take(); table = +b.dataset.t; save(); drawTable(); drawDock(); if (was !== take()) { drawMenu(false); drawAgain(); hero.take = take(); hero.set(hero.line, 'size'); } await close(d); if (typeof then === 'function') then(); };
+  open(d); d.querySelector('.pad').onclick = async e => { const b = e.target.closest('[data-t]'); if (!b) return; const was = take(); table = +b.dataset.t; save(); drawTable(); drawDock(); if (was !== take()) { drawMenu(false); drawRail(); drawAgain(); setStage(); hero.take = take(); hero.set(hero.line, 'size'); } await close(d); if (typeof then === 'function') then(); };
 }
 
 /* ---------- events ---------- */
 document.addEventListener('click', e => {
   const q = s => e.target.closest(s), a = q('[data-act]')?.dataset.act;
-  if (q('[data-item]')) openItem(q('[data-item]').dataset.item); if (q('[data-star]')) { stopAuto(); show(+q('[data-star]').dataset.star); } if (q('[data-call]')) call(q('[data-call]').dataset.call);
+  if (q('[data-item]')) openItem(q('[data-item]').dataset.item); if (q('[data-call]')) call(q('[data-call]').dataset.call);
   if (a === 'cart') { drawCart(); open($('#cartDlg')); } if (a === 'track') { focusOrder = active().at(-1)?.id; showOrder(); } if (a === 'help') help(); if (a === 'again') repeat(usual);
   if (q('[data-cat]')) $('#c-' + q('[data-cat]').dataset.cat).scrollIntoView({ behavior: calm ? 'auto' : 'smooth' });
 });
-$('#make').onclick = () => openItem(stars[at].id);
-$('#langBtn').onclick = () => foam(() => { L = 1 - L; save(); drawPage(); });
+$('#cupBtn').onclick = () => openItem(SHOW[at]);
+$('#langBtn').onclick = () => foam(() => { L = 1 - L; save(); drawPage(); foamName(); });
 $('#tableBtn').onclick = () => pickTable();
 
-hero = new Cup($('#cup'), fresh(stars[0].id), { take: take(), zoom: 1.1 }); if (!calm) hero.n.fill = hero.n.ice = 0;
-Live.add(hero); drawPage(); save(); if (!calm) { setTimeout(() => hero.set(fresh(stars[at].id), 'drink'), 250); auto = setInterval(() => { if (!document.hidden && !$('dialog[open]')) show(at + 1); }, 5200); }
+hero = new Cup($('#cup'), fresh(SHOW[0]), { take: take(), zoom: 1.12, straw: '#fff' }); if (!calm) hero.n.fill = 0;
+Live.add(hero); setStage(); drawPage(); save(); foamName(); if (!calm) { setTimeout(() => hero.set(fresh(SHOW[at]), 'drink'), 150); startAuto(); }
 
 function startBus() {
   Bus.start({
     subs: ['s/stock', ...mine.map(id => 'o/' + id)],
     onRecord(key, rec) {
-      if (key === 's/stock') { out = new Set(Array.isArray(rec.out) ? rec.out.filter(i => Object.hasOwn(byId, i)) : []); drawDots(); if (out.has(stars[at].id)) show(at + 1); else show(at, true); drawMenu(false); if ($('#cartDlg').open) drawCart(); }
+      if (key === 's/stock') { out = new Set(Array.isArray(rec.out) ? rec.out.filter(i => Object.hasOwn(byId, i)) : []); if (out.has(SHOW[at])) next(); drawRail(); drawMenu(false); if ($('#cartDlg').open) drawCart(); }
       else if (key.startsWith('o/')) {
         if (!cleanOrder(rec)) return; if (rec.status !== 'new') unsent.delete(rec.id); drawDock();
         if ($('#orderDlg').open) { if (rec.id !== focusOrder && rec.status === 'ready') focusOrder = rec.id; showOrder(true); } else if (rec.status === 'ready' && !$('dialog[open]')) { focusOrder = rec.id; showOrder(); }

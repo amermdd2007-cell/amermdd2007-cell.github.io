@@ -51,8 +51,8 @@ function look(l, take = false) {
 }
 
 class Cup {
-  constructor(canvas, line, { take = false, fill = 1, zoom = 1 } = {}) {
-    this.zoom = zoom;
+  constructor(canvas, line, { take = false, fill = 1, zoom = 1, straw = '#cf1f3c' } = {}) {
+    this.zoom = zoom; this.straw = straw;
     this.cv = canvas; this.g = canvas.getContext('2d'); this.t = 0; this.drops = []; this.cubes = []; this.pours = []; this.wave = 0; this.take = take;
     this.to = look(line, take); this.to.n.fill = fill; this.line = line;
     this.n = { ...this.to.n }; this.c = Object.fromEntries(Object.entries(this.to.c).map(([k, v]) => [k, [...v]])); this.v = {};
@@ -112,7 +112,7 @@ class Cup {
     const am = [n.a0, n.a1, n.a2, n.a3, n.a4].map(x => Math.max(0, x)), sum = am.reduce((a, b) => a + b, 0), fill = Math.max(0, Math.min(1.06, n.fill)), inH = n.h - 14, H = sum * fill * inH;
     const ys = yb - 14 - H; this.surf = ys; const D = 8, w = hw(ys) - D, r = ry(ys) * (w / hw(ys));
     const wob = x => Math.sin(x * .034 + t * 9) * this.wave * .55 + (x - cx) / w * Math.sin(t * 6.2) * this.wave * .8;
-    const straw = (a, b) => { if (n.straw < .02) return; const x0 = cx - 14, x1 = cx + 46, y0 = yb - 34, y1 = yt - 74, L = Math.min(1, n.straw); g.save(); g.globalAlpha = L; g.translate(0, (1 - n.straw) * -90); g.beginPath(); g.rect(0, a, 400, b - a); g.clip(); g.lineCap = 'butt'; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.lineWidth = 15; g.strokeStyle = '#cf1f3c'; g.stroke(); g.beginPath(); g.moveTo(x0 - 3, y0); g.lineTo(x1 - 3, y1); g.lineWidth = 4; g.strokeStyle = 'rgba(255,255,255,.45)'; g.stroke(); g.restore(); };
+    const straw = (a, b) => { if (n.straw < .02) return; const x0 = cx - 14, x1 = cx + 46, y0 = yb - 34, y1 = yt - 74, L = Math.min(1, n.straw); g.save(); g.globalAlpha = L; g.translate(0, (1 - n.straw) * -90); g.beginPath(); g.rect(0, a, 400, b - a); g.clip(); g.lineCap = 'butt'; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.lineWidth = 15; g.strokeStyle = this.straw; g.stroke(); g.beginPath(); g.moveTo(x0 - 3, y0); g.lineTo(x1 - 3, y1); g.lineWidth = 4; g.strokeStyle = 'rgba(255,255,255,.45)'; g.stroke(); g.restore(); };
     straw(-200, 480);
     if (H > 3) {
       const front = m => (() => { for (let i = 0; i <= 24; i++) { const a = Math.PI - Math.PI * i / 24, x = cx + Math.cos(a) * w; g.lineTo(x, ys + Math.sin(a) * r * m + wob(x)); } });
@@ -202,9 +202,9 @@ const SWEET = {
 const sweetURL = id => 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="20 60 360 330">${SWEET[id]}</svg>`);
 // a still picture of a line, kept so lists never draw the same drink twice
 const pics = new Map();
-function pic(l, take = false, w = 320) {
+function pic(l, take = false, w = 320, straw) {
   if (byId[l.i].food) return sweetURL(l.i);
-  const key = [l.i, JSON.stringify(l.o), take, w].join(); if (pics.has(key)) return pics.get(key);
-  const cv = document.createElement('canvas'); cv.width = w; cv.height = w * 1.25; const c = new Cup(cv, l, { take, zoom: l.i === 'espresso' || l.i === 'turkish' ? 1.45 : take ? 1.12 : iced(l) ? 1.16 : 1.2 }); c.t = 1.4; c.draw();
+  const key = [l.i, JSON.stringify(l.o), take, w, straw].join(); if (pics.has(key)) return pics.get(key);
+  const cv = document.createElement('canvas'); cv.width = w; cv.height = w * 1.25; const c = new Cup(cv, l, { take, straw, zoom: l.i === 'espresso' || l.i === 'turkish' ? 1.45 : take ? 1.12 : iced(l) ? 1.16 : 1.2 }); c.t = 1.4; c.draw();
   const u = cv.toDataURL('image/webp', .9); pics.set(key, u); return u;
 }
