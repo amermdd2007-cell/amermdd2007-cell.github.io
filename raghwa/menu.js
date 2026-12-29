@@ -164,20 +164,20 @@ function leap(from, id) {
   const c = el.getBoundingClientRect(), box = d.getBoundingClientRect(), cx = c.x + c.width / 2, cy = c.y + c.height / 2, fx = f.x + f.width / 2, fy = f.y + f.height / 2, side = fx < innerWidth / 2 ? -1 : 1;
   const R = Math.hypot(Math.max(fx - box.x, box.right - fx), Math.max(fy - box.y, box.bottom - fy)) + 20;
   flood.animate([{ clipPath: `circle(${f.width * .2}px at ${fx - box.x}px ${fy - box.y}px)` }, { clipPath: `circle(${R}px at ${fx - box.x}px ${fy - box.y}px)` }], { duration: 480, easing: 'cubic-bezier(.5,0,.15,1)' });
-  const mx = box.x + box.width / 2 - cx, my = box.y + box.height * .5 - cy, big = Math.min(1.75, box.width * 1.25 / c.width);
+  const mx = box.x + box.width / 2 - cx, my = box.y + box.height * .5 - cy, big = Math.min(1.75, box.width * 1.25 / (c.height * .8));
   if (lab) { lab.side = side; lab.tiltV = side * 4.5; lab.wave = 16; }
-  const go = el.animate([{ transform: `translate(${fx - cx}px,${fy - cy}px) scale(${f.width / c.width})`, easing: 'cubic-bezier(.2,.8,.3,1)' }, { transform: `translate(${mx}px,${my}px) scale(${big}) rotate(${-side * 13}deg)`, offset: .52, easing: 'cubic-bezier(.4,0,.8,.4)' }, { transform: `translate(${mx * .6}px,${my * .62 - 14}px) scale(${1 + (big - 1) * .7}) rotate(${side * 5}deg)`, offset: .74, easing: 'cubic-bezier(.6,0,1,.7)' }, { transform: 'none' }], { duration: 760 });
+  const go = el.animate([{ transform: `translate(${fx - cx}px,${fy - cy}px) scale(${f.height / c.height})`, easing: 'cubic-bezier(.2,.8,.3,1)' }, { transform: `translate(${mx}px,${my}px) scale(${big}) rotate(${-side * 13}deg)`, offset: .52, easing: 'cubic-bezier(.4,0,.8,.4)' }, { transform: `translate(${mx * .6}px,${my * .62 - 14}px) scale(${1 + (big - 1) * .7}) rotate(${side * 5}deg)`, offset: .74, easing: 'cubic-bezier(.6,0,1,.7)' }, { transform: 'none' }], { duration: 760 });
   go.finished.then(() => {
     if (run !== openRun || !d.open) return; navigator.vibrate?.([28, 30, 14]); shock('#fff', 1.15);
     if (lab) lab.slam(1.15); else el.animate([{ transform: 'none' }, { transform: 'scale(1.2,.74)' }, { transform: 'scale(.9,1.14) translateY(-14px)' }, { transform: 'scale(1.05,.95)' }, { transform: 'none' }], { duration: 560, easing: 'ease-out' });
     d.querySelector('.lab').animate([{ transform: 'translateY(0)' }, { transform: 'translateY(13px)' }, { transform: 'translateY(-6px)' }, { transform: 'translateY(0)' }], { duration: 340 });
   }).catch(() => {});
-  setTimeout(() => { if (run !== openRun) return; d.classList.remove('intro'); flood.remove(); }, 1750);
+  setTimeout(() => { if (run !== openRun) return; d.classList.replace('intro', 'still'); flood.remove(); }, 1750);
 }
 function openItem(id, from) {
   if (out.has(id)) return toast(t('out'));
-  const it = byId[id], d = $('#itemDlg'); draft = fresh(id); d.classList.remove('intro'); openRun++;
-  d.innerHTML = `${X()}<div class="lab" style="--tint:${it.tint}">${it.food ? `<i class="glow"></i><img src="${sweetURL(id)}" alt="" width="360" height="330">` : '<canvas width="800" height="1000"></canvas>'}</div><div class="scroll"><h2>${it.name[L]}</h2><p>${it.desc[L]}</p>${it.keys.map((k, n) => group(k, n, draft)).join('')}
+  const it = byId[id], d = $('#itemDlg'); draft = fresh(id); d.classList.remove('intro', 'still'); openRun++;
+  d.innerHTML = `${X()}<div class="lab" style="--tint:${it.tint}">${it.food ? `<i class="glow"></i><img src="${sweetURL(id)}" alt="" width="360" height="330">` : '<canvas width="900" height="800"></canvas>'}</div><div class="scroll"><h2>${it.name[L]}</h2><p>${it.desc[L]}</p>${it.keys.map((k, n) => group(k, n, draft)).join('')}
     <textarea rows="1" maxlength="140" placeholder="${t('note')}" aria-label="${t('note')}"></textarea></div><div class="buy">${stepper(1)}<button class="go" id="addBtn"><span>${t('add')}</span><span id="addSum"><span>${money(unit(draft), L)}</span></span></button></div>`;
   d.querySelectorAll('.scroll>*').forEach((e, n) => e.style.setProperty('--n', n)); lab = null;
   if (from && !calm) d.classList.add('intro'); open(d);

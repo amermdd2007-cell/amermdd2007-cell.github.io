@@ -50,6 +50,9 @@ function look(l, take = false) {
   };
 }
 
+// one soft puff, drawn once and stamped for all the steam
+const PUFF = document.createElement('canvas'); PUFF.width = PUFF.height = 64; { const g = PUFF.getContext('2d'), s = g.createRadialGradient(32, 32, 0, 32, 32, 32); s.addColorStop(0, '#fff'); s.addColorStop(1, '#fff0'); g.fillStyle = s; g.fillRect(0, 0, 64, 64); }
+
 class Cup {
   constructor(canvas, line, { take = false, fill = 1, zoom = 1, straw = '#cf1f3c' } = {}) {
     this.zoom = zoom; this.straw = straw;
@@ -103,7 +106,8 @@ class Cup {
   splash(c, x = 200, k = 1) { const y = this.surf || 300; this.drops.push({ x: x + Math.random() * 20 - 10, y, end: y + 4, vx: Math.random() * 220 - 110, vy: (-200 - Math.random() * 260) * k, r: (2 + Math.random() * 4) * Math.sqrt(k), c: [...c] }); }
 
   draw() {
-    const { g, cv, n, c, t } = this, S = cv.width / 400; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height); g.scale(S, S); g.translate(-24 * Math.min(1, n.handle) * this.zoom, cv.height / S - 500); if (this.zoom !== 1) { g.translate(200, 482); g.scale(this.zoom, this.zoom); g.translate(-200, -482); }
+    const { g, cv, n, c, t } = this, S = cv.height / 500, wide = (cv.width / S - 400) / 2;   // a wider canvas only gives the drops more room
+     g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height); g.scale(S, S); g.translate(wide - 24 * Math.min(1, n.handle) * this.zoom, cv.height / S - 500); if (this.zoom !== 1) { g.translate(200, 482); g.scale(this.zoom, this.zoom); g.translate(-200, -482); }
     if (this.sq || this.tilt) { g.translate(200, 466); g.rotate(this.tilt); g.scale(1 + this.sq * .8, 1 - this.sq); g.translate(-200, -466); }
     const cx = 200, yb = 462, yt = yb - n.h, R = 26, hw = y => (n.bot + (n.top - n.bot) * (yb - y) / n.h) / 2, ry = y => hw(y) * .2;
     const ell = (y, w, r, a = 0, b = Math.PI * 2) => { g.beginPath(); g.ellipse(cx, y, Math.max(0, w), Math.max(0, r), 0, a, b); };
@@ -193,14 +197,15 @@ class Cup {
       const Y = yt + n.h * .52, q = Math.min(38, n.h * .16); g.beginPath(); g.arc(cx, Y, q, 0, 7); g.fillStyle = '#cf1f3c'; g.fill(); g.fillStyle = '#fff'; [[-.38, .06, .3], [0, -.16, .38], [.38, .06, .3]].forEach(([a, b, z]) => { g.beginPath(); g.arc(cx + a * q, Y + b * q, z * q, 0, 7); g.fill(); }); g.fillRect(cx - .52 * q, Y + .04 * q, 1.04 * q, .32 * q); g.restore();
     }
     // steam
-    if (n.steam > .02 && n.lid < .5 && fill > .3) for (let i = 0; i < 36; i++) { const m = i % 3, p = (Math.floor(i / 3) / 12 + m * .03 + t * .13) % 1, x = cx + (m - 1) * hw(yt) * .5 + Math.sin(p * 4.4 + m * 2.1 + t * .5) * (5 + p * 20), y = yt + 6 - p * (105 + m * 22), q = 10 + p * 24, a = Math.sin(p * Math.PI) * .2 * n.steam; const s = g.createRadialGradient(x, y, 0, x, y, q); s.addColorStop(0, `rgba(255,255,255,${a})`); s.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = s; g.fillRect(x - q, y - q, q * 2, q * 2); }
+    if (n.steam > .02 && n.lid < .5 && fill > .3) for (let i = 0; i < 36; i++) { const m = i % 3, p = (Math.floor(i / 3) / 12 + m * .03 + t * .13) % 1, x = cx + (m - 1) * hw(yt) * .5 + Math.sin(p * 4.4 + m * 2.1 + t * .5) * (5 + p * 20), y = yt + 6 - p * (105 + m * 22), q = 10 + p * 24, a = Math.sin(p * Math.PI) * .2 * n.steam; g.globalAlpha = Math.max(0, a); g.drawImage(PUFF, x - q, y - q, q * 2, q * 2); }
+    g.globalAlpha = 1;
   }
 }
 
 // one animation loop for the big cups; it rests while a cup is off screen
 const Live = (() => {
   const all = new Set(), calm = matchMedia('(prefers-reduced-motion:reduce)').matches; let last = 0, raf = 0;
-  const run = now => { raf = 0; const dt = Math.max(.001, (now - last) / 1000); last = now; for (const c of all) { if (!c.cv.isConnected) { all.delete(c); continue; } if (c.seen !== false) { c.tick(dt); c.draw(); } } if ([...all].some(c => c.seen !== false) && !document.hidden) raf = requestAnimationFrame(run); };
+  const run = now => { raf = 0; const dt = Math.max(.001, (now - last) / 1000); last = now; const sheet = document.querySelector('dialog[open]');   /* cups behind a sheet rest */ for (const c of all) { if (!c.cv.isConnected) { all.delete(c); continue; } if (c.seen !== false && (!sheet || sheet.contains(c.cv))) { c.tick(dt); c.draw(); } } if ([...all].some(c => c.seen !== false) && !document.hidden) raf = requestAnimationFrame(run); };
   const wake = () => { if (!raf) { last = performance.now(); raf = requestAnimationFrame(run); } };
   const io = new IntersectionObserver(es => { es.forEach(e => { if (e.target.cup) e.target.cup.seen = e.isIntersecting; }); wake(); });
   document.addEventListener('visibilitychange', wake);
