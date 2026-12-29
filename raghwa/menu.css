@@ -72,6 +72,16 @@ dialog.closing{animation:sheetOut .22s ease-in forwards}dialog.closing::backdrop
 .lab canvas{height:100%;aspect-ratio:4/5}
 .lab img{height:78%;margin-bottom:12px;animation:drop .8s var(--spring)}
 .lab.hot img{animation:warm 1.2s var(--spring)}@keyframes warm{30%{transform:scale(1.08,.92)}60%{transform:scale(.96,1.05)}}
+.lab canvas,.lab img{position:relative;z-index:1}
+.flood{position:absolute;inset:0;background-color:var(--tint);z-index:0;pointer-events:none}
+.intro.full{background:#0000}.intro.full[open]{animation:none}.intro .lab{overflow:visible;background-color:#0000!important;border-radius:0;z-index:2}.intro .lab img{animation:none}
+#itemDlg .scroll,#itemDlg .buy{position:relative;z-index:1;background:var(--paper)}
+.intro .scroll{animation:panel .62s var(--out) both .5s;border-radius:36px 36px 0 0}.intro .buy{animation:panel .62s var(--out) both .5s}.intro .x{animation:pop .45s var(--spring) both .7s}
+.intro .scroll>*{animation:up .6s var(--spring) both;animation-delay:calc(.58s + var(--n)*65ms)}
+@keyframes panel{from{transform:translateY(105vh)}}
+.shock{position:absolute;left:50%;bottom:34%;width:170px;height:170px;margin:0 0 -85px -85px;border-radius:50%;border:16px solid var(--c);z-index:0;pointer-events:none}
+.tagp{position:absolute;top:26%;left:50%;z-index:3;font:800 40px/1 var(--big);color:var(--ink);pointer-events:none;direction:ltr}
+.opts input:checked+span{animation:pick .45s var(--spring)}@keyframes pick{40%{transform:scale(1.1)}}
 .lab .glow{position:absolute;inset:auto 0 0;height:100%;background:radial-gradient(closest-side at 50% 100%,#ff5a1f88,#ff5a1f00);opacity:0;transition:opacity .6s}.lab.hot .glow{opacity:1}
 .scroll{flex:1;overflow-y:auto;padding:16px 20px 24px;overscroll-behavior:contain}
 .scroll h2,.pad h2{font-size:31px}.scroll>p{color:var(--soft)}

@@ -9,8 +9,8 @@
 @supports(color:color-mix(in srgb,red,blue)){@media screen and (prefers-color-scheme:dark){
 :root{color-scheme:dark;--page:#16070c;--paper:#241017;--milk:#3a1c26;--line:#46232e;--ink:#ffeef0;--soft:#dab0b9;--deep:#6d0a1e;--pop:#33101b;--btn:#d3304c;--onbtn:#fff;--rose:#54202e;--mint:#32431c;--glass:#ffffff26;--leaf:#6fce98;--red:#ff8b9b;--foamc:#4a2430;--foam0:#4a243000}
 .foamy{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='40' viewBox='0 40 80 40' fill='none' stroke='%23fff' stroke-opacity='.17' stroke-width='1.6'%3E%3Ccircle cx='0' cy='40' r='40' fill='%236d0a1e'/%3E%3Ccircle cx='0' cy='40' r='28' /%3E%3Ccircle cx='0' cy='40' r='16' /%3E%3Ccircle cx='80' cy='40' r='40' fill='%236d0a1e'/%3E%3Ccircle cx='80' cy='40' r='28' /%3E%3Ccircle cx='80' cy='40' r='16' /%3E%3Ccircle cx='40' cy='60' r='40' fill='%236d0a1e'/%3E%3Ccircle cx='40' cy='60' r='28' /%3E%3Ccircle cx='40' cy='60' r='16' /%3E%3Ccircle cx='0' cy='80' r='40' fill='%236d0a1e'/%3E%3Ccircle cx='0' cy='80' r='28' /%3E%3Ccircle cx='0' cy='80' r='16' /%3E%3Ccircle cx='80' cy='80' r='40' fill='%236d0a1e'/%3E%3Ccircle cx='80' cy='80' r='28' /%3E%3Ccircle cx='80' cy='80' r='16' /%3E%3Ccircle cx='40' cy='100' r='40' fill='%236d0a1e'/%3E%3Ccircle cx='40' cy='100' r='28' /%3E%3Ccircle cx='40' cy='100' r='16' /%3E%3C/svg%3E")}
-.lab,.trk,.it:not(.off),.th{background-color:color-mix(in srgb,var(--tint) 34%,#1c090f)!important}
-@supports(color:oklch(from red l c h)){.lab,.trk,.it:not(.off),.th{background-color:oklch(from var(--tint) .39 calc(c*.8) h)!important}}
+.lab,.flood,.trk,.it:not(.off),.th{background-color:color-mix(in srgb,var(--tint) 34%,#1c090f)!important}
+@supports(color:oklch(from red l c h)){.lab,.flood,.trk,.it:not(.off),.th{background-color:oklch(from var(--tint) .39 calc(c*.8) h)!important}}
 }}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}

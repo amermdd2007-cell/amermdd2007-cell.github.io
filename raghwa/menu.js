@@ -153,22 +153,47 @@ function group(key, k, l) {
   const g = MODS[key];
   return `<fieldset><legend>${g.name[L]}</legend><div class="opts ${key}">${g.opts.map((o, x) => `<label><input type="${g.pick === 'one' ? 'radio' : 'checkbox'}" name="g${k}" data-g="${k}" value="${x}" ${l.o[k].includes(x) ? 'checked' : ''}><span>${key === 'size' ? cupIcon(x) : key === 'sugar' ? `<i>${'<u></u>'.repeat(x)}</i>` : ''}${o[0][L]}${o[1] ? `<em><bdi dir="ltr">+${o[1].toFixed(2)}</bdi></em>` : ''}</span></label>`).join('')}</div></fieldset>`;
 }
-function openItem(id) {
+// a ring of the ingredient's colour bursts out from behind the cup
+function shock(c, big = 1) { const L0 = $('#itemDlg .lab'); if (calm || !L0) return; for (const k of [0, 1]) { const e = document.createElement('i'); e.className = 'shock'; e.style.setProperty('--c', c); L0.append(e); e.animate([{ transform: 'scale(.3)', opacity: .95, borderWidth: '26px' }, { transform: `scale(${(3 - k * .8) * big})`, opacity: 0, borderWidth: '2px' }], { duration: 750, delay: k * 110, easing: 'cubic-bezier(.12,.7,.3,1)', fill: 'both' }).finished.catch(() => {}).then(() => e.remove()); } }
+function priceTag(d) { const L0 = $('#itemDlg .lab'); if (calm || !L0 || Math.abs(d) < .005) return; const e = document.createElement('b'); e.className = 'tagp'; e.textContent = (d > 0 ? '+' : '−') + Math.abs(d).toFixed(2); L0.append(e); e.animate([{ transform: 'translate(70px,50px) scale(.2) rotate(-14deg)', opacity: 0 }, { transform: 'translate(84px,-6px) scale(1.15) rotate(6deg)', opacity: 1, offset: .3 }, { transform: 'translate(84px,-14px) scale(1) rotate(4deg)', opacity: 1, offset: .7 }, { transform: 'translate(84px,-60px) scale(.9) rotate(4deg)', opacity: 0 }], { duration: 1050, easing: 'ease-out' }).finished.catch(() => {}).then(() => e.remove()); }
+let openRun = 0;
+// the cup that was tapped leaps out of the page, its colour floods the screen, and it slams down on its own page
+function leap(from, id) {
+  const d = $('#itemDlg'), el = d.querySelector('.lab canvas,.lab img'), run = ++openRun, f = from.getBoundingClientRect(); d.classList.add('intro');
+  const flood = document.createElement('i'); flood.className = 'flood'; flood.style.setProperty('--tint', byId[id].tint); d.prepend(flood);
+  const c = el.getBoundingClientRect(), box = d.getBoundingClientRect(), cx = c.x + c.width / 2, cy = c.y + c.height / 2, fx = f.x + f.width / 2, fy = f.y + f.height / 2, side = fx < innerWidth / 2 ? -1 : 1;
+  const R = Math.hypot(Math.max(fx - box.x, box.right - fx), Math.max(fy - box.y, box.bottom - fy)) + 20;
+  flood.animate([{ clipPath: `circle(${f.width * .2}px at ${fx - box.x}px ${fy - box.y}px)` }, { clipPath: `circle(${R}px at ${fx - box.x}px ${fy - box.y}px)` }], { duration: 480, easing: 'cubic-bezier(.5,0,.15,1)' });
+  const mx = box.x + box.width / 2 - cx, my = box.y + box.height * .5 - cy, big = Math.min(1.75, box.width * 1.25 / c.width);
+  if (lab) { lab.side = side; lab.tiltV = side * 4.5; lab.wave = 16; }
+  const go = el.animate([{ transform: `translate(${fx - cx}px,${fy - cy}px) scale(${f.width / c.width})`, easing: 'cubic-bezier(.2,.8,.3,1)' }, { transform: `translate(${mx}px,${my}px) scale(${big}) rotate(${-side * 13}deg)`, offset: .52, easing: 'cubic-bezier(.4,0,.8,.4)' }, { transform: `translate(${mx * .6}px,${my * .62 - 14}px) scale(${1 + (big - 1) * .7}) rotate(${side * 5}deg)`, offset: .74, easing: 'cubic-bezier(.6,0,1,.7)' }, { transform: 'none' }], { duration: 760 });
+  go.finished.then(() => {
+    if (run !== openRun || !d.open) return; navigator.vibrate?.([28, 30, 14]); shock('#fff', 1.15);
+    if (lab) lab.slam(1.15); else el.animate([{ transform: 'none' }, { transform: 'scale(1.2,.74)' }, { transform: 'scale(.9,1.14) translateY(-14px)' }, { transform: 'scale(1.05,.95)' }, { transform: 'none' }], { duration: 560, easing: 'ease-out' });
+    d.querySelector('.lab').animate([{ transform: 'translateY(0)' }, { transform: 'translateY(13px)' }, { transform: 'translateY(-6px)' }, { transform: 'translateY(0)' }], { duration: 340 });
+  }).catch(() => {});
+  setTimeout(() => { if (run !== openRun) return; d.classList.remove('intro'); flood.remove(); }, 1750);
+}
+function openItem(id, from) {
   if (out.has(id)) return toast(t('out'));
-  const it = byId[id], d = $('#itemDlg'); draft = fresh(id);
-  d.innerHTML = `${X()}<div class="lab" style="--tint:${it.tint}">${it.food ? `<i class="glow"></i><img src="${sweetURL(id)}" alt="">` : '<canvas width="640" height="800"></canvas>'}</div><div class="scroll"><h2>${it.name[L]}</h2><p>${it.desc[L]}</p>${it.keys.map((k, n) => group(k, n, draft)).join('')}
+  const it = byId[id], d = $('#itemDlg'); draft = fresh(id); d.classList.remove('intro'); openRun++;
+  d.innerHTML = `${X()}<div class="lab" style="--tint:${it.tint}">${it.food ? `<i class="glow"></i><img src="${sweetURL(id)}" alt="" width="360" height="330">` : '<canvas width="800" height="1000"></canvas>'}</div><div class="scroll"><h2>${it.name[L]}</h2><p>${it.desc[L]}</p>${it.keys.map((k, n) => group(k, n, draft)).join('')}
     <textarea rows="1" maxlength="140" placeholder="${t('note')}" aria-label="${t('note')}"></textarea></div><div class="buy">${stepper(1)}<button class="go" id="addBtn"><span>${t('add')}</span><span id="addSum"><span>${money(unit(draft), L)}</span></span></button></div>`;
-  open(d); lab = null;
-  if (!it.food) { lab = Live.add(new Cup(d.querySelector('canvas'), draft, { take: take(), zoom: 1.08 })); if (!calm) { lab.n.fill = 0; setTimeout(() => lab?.set(draft, 'drink'), 220); } }
+  d.querySelectorAll('.scroll>*').forEach((e, n) => e.style.setProperty('--n', n)); lab = null;
+  if (from && !calm) d.classList.add('intro'); open(d);
+  if (!it.food) lab = Live.add(new Cup(d.querySelector('canvas'), draft, { take: take(), zoom: 1.08 }));
+  if (from && !calm) leap(from, id);
 }
 const reprice = () => { $('#addSum').innerHTML = `<span class="tick">${money(unit(draft) * draft.q, L)}</span>`; };
 $('#itemDlg').addEventListener('input', e => {
   if (!draft) return; if (e.target.matches('textarea')) return draft.n = e.target.value;
-  const k = +e.target.dataset.g, key = byId[draft.i].keys[k], before = opt(draft, key); draft = { ...draft, o: draft.o.map(a => [...a]) };
+  const k = +e.target.dataset.g, key = byId[draft.i].keys[k], before = opt(draft, key), cost = unit(draft); draft = { ...draft, o: draft.o.map(a => [...a]) };
   draft.o[k] = [...$('#itemDlg').querySelectorAll(`[data-g="${k}"]:checked`)].map(x => +x.value);
   const now = opt(draft, key); lab?.set(draft, key === 'shot' && now < before ? 'size' : key, key === 'sugar' ? Math.max(0, now - before) : 0);
   if (key === 'warm') $('#itemDlg .lab').classList.toggle('hot', now === 1);
-  navigator.vibrate?.(8); reprice();
+  const added = key === 'milk' || (key === 'shot' && now > before) || (key === 'extra' && e.target.checked), look1 = lab?.to.c;
+  shock(key === 'temp' ? (now ? '#bfe4ff' : '#ff9a4d') : key === 'milk' ? '#fff8ec' : key === 'shot' ? '#4a2110' : key === 'extra' && look1 && +e.target.value < 3 ? rgb(look1.c0) : '#fff', added || key === 'temp' || key === 'size' ? 1 : .65);
+  priceTag(unit(draft) - cost); navigator.vibrate?.(added ? [12, 20, 12] : 10); reprice();
 });
 $('#itemDlg').addEventListener('click', async e => {
   const s = e.target.closest('[data-d]'); if (!draft) return;
@@ -245,11 +270,11 @@ function pickTable(then) {
 /* ---------- events ---------- */
 document.addEventListener('click', e => {
   const q = s => e.target.closest(s), a = q('[data-act]')?.dataset.act;
-  if (q('[data-item]')) openItem(q('[data-item]').dataset.item); if (q('[data-call]')) call(q('[data-call]').dataset.call);
+  if (q('[data-item]')) openItem(q('[data-item]').dataset.item, q('[data-item]').querySelector('img')); if (q('[data-call]')) call(q('[data-call]').dataset.call);
   if (a === 'cart') { drawCart(); open($('#cartDlg')); } if (a === 'track') { focusOrder = active().at(-1)?.id; showOrder(); } if (a === 'help') help(); if (a === 'again') repeat(usual);
   if (q('[data-cat]')) $('#c-' + q('[data-cat]').dataset.cat).scrollIntoView({ behavior: calm ? 'auto' : 'smooth' });
 });
-$('#cupBtn').onclick = () => openItem(SHOW[at]);
+$('#cupBtn').onclick = () => openItem(SHOW[at], $('#cup'));
 $('#langBtn').onclick = () => foam(() => { L = 1 - L; save(); drawPage(); foamName(); });
 $('#tableBtn').onclick = () => pickTable();
 

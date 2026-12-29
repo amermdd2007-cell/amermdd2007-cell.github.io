@@ -54,6 +54,7 @@ class Cup {
   constructor(canvas, line, { take = false, fill = 1, zoom = 1, straw = '#cf1f3c' } = {}) {
     this.zoom = zoom; this.straw = straw;
     this.cv = canvas; this.g = canvas.getContext('2d'); this.t = 0; this.drops = []; this.cubes = []; this.pours = []; this.wave = 0; this.take = take;
+    this.tilt = this.tiltV = this.slope = this.slopeV = this.sq = this.sqV = 0;   // the glass leans and squashes; the drink inside lags behind it
     this.to = look(line, take); this.to.n.fill = fill; this.line = line;
     this.n = { ...this.to.n }; this.c = Object.fromEntries(Object.entries(this.to.c).map(([k, v]) => [k, [...v]])); this.v = {};
     for (const k in this.n) this.v[k] = 0;
@@ -62,11 +63,20 @@ class Cup {
   set(line, why, sweeter = 0) {
     const fill = this.to.n.fill, old = this.to; this.to = look(line, this.take); this.to.n.fill = fill; this.line = line;
     const milk = MILKS[opt(line, 'milk')];
-    if (why === 'shot') this.pour(COFFEE, .7); if (why === 'milk') this.pour(milk, .8);
-    if (why === 'extra') { if (this.to.n.a0 > 0 && (old.n.a0 === 0 || rgb(old.c.c0) !== rgb(this.to.c.c0))) this.pour(this.to.c.c0, .6, 7); else this.wave += 5; }
-    if (why === 'temp') { this.n.ice = 0; this.wave += 16; } if (why === 'size') this.wave += 10;
+    if (why !== 'drink') this.kick(1);
+    if (why === 'shot') this.pour(COFFEE, .85, 24); if (why === 'milk') this.pour(milk, .9, 26);
+    if (why === 'extra') { if (this.to.n.a0 > 0 && (old.n.a0 === 0 || rgb(old.c.c0) !== rgb(this.to.c.c0))) this.pour(this.to.c.c0, .8, 15); if (this.to.n.whip > old.n.whip) { this.n.whip = 0; this.v.whip = 9; this.sqV = 5; } }
+    if (why === 'temp') { this.n.ice = 0; this.wave += 18; this.crash = iced(line) ? .42 : .12; } if (why === 'size') { this.v.h += (this.to.n.h - this.n.h) * 13; this.v.top += (this.to.n.top - this.n.top) * 13; this.wave += 14; this.crash = .16; }
     if (why === 'sugar') for (let i = 0; i < sweeter; i++) this.cubes.push({ x: 200 + (i - (sweeter - 1) / 2) * 34, y: -30 - i * 46, v: 0, r: i, life: 1 });
     if (why === 'drink') { this.n.fill = 0; this.v.fill = 0; this.n.ice = this.n.a4 = this.n.mint = this.n.slice = this.n.whip = 0; Object.assign(this.c, structuredClone(this.to.c)); [1, 2, 3].forEach((k, i) => this.pour(this.to.c['c' + k], .5, 13, i * .28)); }
+  }
+  // a shove: lean one way, then the other on the next shove
+  kick(p) { this.side = -(this.side || -1); this.tiltV += this.side * 3.1 * p; this.sqV += 3.4 * p; this.wave = Math.min(22, this.wave + 9 * p); }
+  // the glass hits the table: squash, ice jumps, the drink leaps out over the rim
+  slam(p = 1) { this.sqV += 8.5 * p; this.tiltV += (this.side || 1) * 2.2 * p; this.wave = 24 * p; if (this.to.n.ice) this.v.ice = -4.2 * p; this.burst(30 * p); }
+  burst(k) {
+    const y = this.surf || 300, cs = [this.c.c1, this.c.c2, this.c.c3, this.c.c4];
+    for (let i = 0; i < k; i++) { const a = (Math.random() - .5) * 1.5, v = 520 + Math.random() * 620; this.drops.push({ x: 200 + a * 95, y: y - 6, vx: Math.sin(a) * v * .75, vy: -Math.cos(a) * v, r: 3 + Math.random() ** 2 * 11, end: 530, c: [...cs[i % 4]] }); }
   }
   pour(c, s, w = 12, wait = 0) { this.pours.push({ c, w, t: -wait, s }); }
   level(f) { this.to.n.fill = f; this.wave += 10; if (f > this.n.fill) this.pour(this.to.c.c2, .8); }
@@ -78,7 +88,11 @@ class Cup {
     }
     for (const k in this.to.c) this.c[k] = mix(this.c[k], this.to.c[k], 1 - Math.exp(-5 * dt));
     this.wave *= Math.exp(-1.9 * dt);
-    this.pours = this.pours.filter(p => { p.t += dt; if (p.t > .12 && p.t < p.s) { this.wave = Math.min(15, this.wave + 26 * dt); if (Math.random() < .3) this.splash(p.c); } return p.t < p.s + .3; });
+    this.tiltV += (-this.tilt * 130 - this.tiltV * 6) * dt; this.tilt = Math.max(-.4, Math.min(.4, this.tilt + this.tiltV * dt));
+    this.slopeV += ((-Math.tan(this.tilt) * 1.5 - this.slope) * 95 - this.slopeV * 3.2) * dt; this.slope = Math.max(-.5, Math.min(.5, this.slope + this.slopeV * dt));
+    this.sqV += (-this.sq * 330 - this.sqV * 11) * dt; this.sq = Math.max(-.2, Math.min(.24, this.sq + this.sqV * dt));
+    if (this.crash > 0 && (this.crash -= dt) <= 0) this.slam(.6);
+    this.pours = this.pours.filter(p => { p.t += dt; if (p.t > .12 && p.t < p.s) { this.wave = Math.min(20, this.wave + 34 * dt); if (Math.random() < .3 + p.w * .02) this.splash(p.c); if (p.w > 20 && Math.random() < .25) this.splash(p.c, 200, 1.9); } return p.t < p.s + .3; });
     this.cubes = this.cubes.filter(q => {
       const y = this.surf || 300; q.r += dt * (q.y < y ? 5 : .8);
       if (q.y < y) { q.v += 1900 * dt; q.y += q.v * dt; if (q.y >= y) { q.v = 60; this.wave = Math.min(18, this.wave + 7); for (let i = 0; i < 5; i++) this.splash(this.c.c3, q.x); } } else { q.y += q.v * dt; q.v *= Math.exp(-dt); q.life -= dt * 1.1; }
@@ -86,10 +100,11 @@ class Cup {
     });
     this.drops = this.drops.filter(d => { d.vy += 1500 * dt; d.x += d.vx * dt; d.y += d.vy * dt; return d.y < d.end; });
   }
-  splash(c, x = 200) { const y = this.surf || 300; this.drops.push({ x: x + Math.random() * 20 - 10, y, end: y + 4, vx: Math.random() * 220 - 110, vy: -200 - Math.random() * 260, r: 2 + Math.random() * 4, c: [...c] }); }
+  splash(c, x = 200, k = 1) { const y = this.surf || 300; this.drops.push({ x: x + Math.random() * 20 - 10, y, end: y + 4, vx: Math.random() * 220 - 110, vy: (-200 - Math.random() * 260) * k, r: (2 + Math.random() * 4) * Math.sqrt(k), c: [...c] }); }
 
   draw() {
     const { g, cv, n, c, t } = this, S = cv.width / 400; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height); g.scale(S, S); g.translate(-24 * Math.min(1, n.handle) * this.zoom, cv.height / S - 500); if (this.zoom !== 1) { g.translate(200, 482); g.scale(this.zoom, this.zoom); g.translate(-200, -482); }
+    if (this.sq || this.tilt) { g.translate(200, 466); g.rotate(this.tilt); g.scale(1 + this.sq * .8, 1 - this.sq); g.translate(-200, -466); }
     const cx = 200, yb = 462, yt = yb - n.h, R = 26, hw = y => (n.bot + (n.top - n.bot) * (yb - y) / n.h) / 2, ry = y => hw(y) * .2;
     const ell = (y, w, r, a = 0, b = Math.PI * 2) => { g.beginPath(); g.ellipse(cx, y, Math.max(0, w), Math.max(0, r), 0, a, b); };
     // body outline between a top line and the base, d = how far inside the glass
@@ -111,7 +126,7 @@ class Cup {
     // liquid
     const am = [n.a0, n.a1, n.a2, n.a3, n.a4].map(x => Math.max(0, x)), sum = am.reduce((a, b) => a + b, 0), fill = Math.max(0, Math.min(1.06, n.fill)), inH = n.h - 14, H = sum * fill * inH;
     const ys = yb - 14 - H; this.surf = ys; const D = 8, w = hw(ys) - D, r = ry(ys) * (w / hw(ys));
-    const wob = x => Math.sin(x * .034 + t * 9) * this.wave * .55 + (x - cx) / w * Math.sin(t * 6.2) * this.wave * .8;
+    const wob = x => (x - cx) * this.slope + Math.sin(x * .034 + t * 9) * this.wave * .55 + (x - cx) / w * Math.sin(t * 6.2) * this.wave * .8;
     const straw = (a, b) => { if (n.straw < .02) return; const x0 = cx - 14, x1 = cx + 46, y0 = yb - 34, y1 = yt - 74, L = Math.min(1, n.straw); g.save(); g.globalAlpha = L; g.translate(0, (1 - n.straw) * -90); g.beginPath(); g.rect(0, a, 400, b - a); g.clip(); g.lineCap = 'butt'; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.lineWidth = 15; g.strokeStyle = this.straw; g.stroke(); g.beginPath(); g.moveTo(x0 - 3, y0); g.lineTo(x1 - 3, y1); g.lineWidth = 4; g.strokeStyle = 'rgba(255,255,255,.45)'; g.stroke(); g.restore(); };
     straw(-200, 480);
     if (H > 3) {
