@@ -39,11 +39,14 @@ const thumb = l => `<span class="th" style="--tint:${byId[l.i].tint}"><img src="
 
 /* ---------- first screen: one cup that refills with each drink ---------- */
 const stars = ITEMS.filter(i => i.star); let at = 0, auto = 0, hero;
+// the browser's own bar matches the page, in the light and in the dark version
+const night = matchMedia('(prefers-color-scheme:dark)'), paintBar = c => $('meta[name=theme-color]').content = night.matches && CSS.supports('color', 'color-mix(in srgb,red,blue)') ? getComputedStyle($('#hero')).backgroundColor : c;
+night.addEventListener?.('change', () => paintBar(stars[at].tint));
 function show(i, first) {
   const av = stars.filter(s => !out.has(s.id)); if (!av.length) return;
   at = (i + stars.length) % stars.length; while (out.has(stars[at].id)) at = (at + 1) % stars.length;
   const it = stars[at], l = fresh(it.id), h = $('#hero');
-  h.style.setProperty('--tint', it.tint); $('meta[name=theme-color]').content = it.tint;
+  h.style.setProperty('--tint', it.tint); paintBar(it.tint); if (night.matches) setTimeout(() => paintBar(it.tint), 950);   // once the page colour has settled
   const n = $('.now'); n.innerHTML = `<h1 id="nowName">${it.name[L]}</h1><p id="nowDesc">${it.desc[L]}</p>`;
   $('#make').innerHTML = `<span>${t('make')}</span><span>${money(unit(l), L)}</span>`; $('#cup').setAttribute('aria-label', it.name[L]);
   $$('#dots button').forEach((b, k) => b.setAttribute('aria-current', k === at));
