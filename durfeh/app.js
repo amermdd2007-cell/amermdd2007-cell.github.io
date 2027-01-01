@@ -8,7 +8,7 @@ function rates() { const s = store.get('rates', {}); return { ...RATES, ...s, wo
 // الموديلات: اللي بملف data.js لحد ما النجار يعدّل، وبعدها نسخته
 const models = () => { const m = store.get('models', null); return Array.isArray(m) ? m.filter(x => x && x.s && TYPES[x.s.type]) : READY; };
 const setModels = m => { try { localStorage['durfeh:models'] = JSON.stringify(m); return true; } catch { return false; } };
-const pic = m => m.pic || (READY.some(r => r.id === m.id) ? `img/${m.id}.webp?v=1` : ''), mname = m => esc((lang === 'en' && m.en) || m.ar || m.en || '');
+const pic = m => m.pic || (READY.some(r => r.id === m.id) ? `img/${m.id}.webp?v=2` : ''), mname = m => esc((lang === 'en' && m.en) || m.ar || m.en || '');
 // سعر الموديل الثابت بيضل أساس، وأي تغيير من الزبون بينزاد أو بينقص عليه
 function quote(s, B) { const p = price(s, B), m = s.m && models().find(x => x.id === s.m); return m && m.price > 0 && TYPES[m.s.type] ? Math.max(5, Math.round((m.price + p - price(m.s)) / 5) * 5 === p ? p : m.price + p - price(m.s)) : p; }
 const mprice = m => m.price > 0 ? m.price : price(m.s);
@@ -19,7 +19,7 @@ const SND = (() => { let A; const ac = () => { if (!sound) return null; try { A 
   return { tick: () => noise(.018, 3600, 5, .2), tap: () => knock(260, .12), wood: () => { knock(150, .2); knock(190, .12, .07); }, door: () => { noise(.35, 480, 1.5, .07); knock(110, .12, .38); }, lay: () => { for (let i = 0; i < 9; i++) knock(130 + (i * 37) % 90, .1, .35 + i * .17); noise(1.3, 900, .6, .05, .1); }, done: () => { knock(220, .2); knock(330, .16, .12); } }; })();
 const IC = { back: '<path d="M9 5l7 7-7 7"/>', on: '<path d="M4 9.5v5h3.5L12 18.500v-13L7.500 9.500zM15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/>', off: '<path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM16 9.500l5 5M21 9.500l-5 5"/>', wa: '<path d="M4 20l1.300-4A8 8 0 1 1 8.300 19zM9 8.500c0 4 2.500 6.500 6.500 6.500l.5-2-2.200-1-1 1c-1.300-.6-2-1.300-2.600-2.600l1-1-1-2.200z"/>' };
 const ic = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true" width="24" height="24">${IC[k]}</svg>`;
-const sw = w => w.img ? `background-image:url(img/${w.img}.webp?v=1)` : `background:${w.hex}`;
+const sw = w => w.img ? `background-image:url(img/${w.img}.webp?v=2)` : `background:${w.hex}`;
 const money = n => `<span class="pr"><b class="num">${n}</b>${t('jod')}</span>`;
 const press = (o, cur, attr) => Object.entries(o).map(([k, v]) => `<button data-${attr}="${k}" aria-pressed="${k === cur}">${L(v)}</button>`).join('');
 const tabs = () => `<div class="tabs" role="tablist">${['size', 'wood', 'inside', 'order'].map(s => `<button role="tab" data-go="${s}" aria-selected="${s === step}">${t(edit && s === 'order' ? 'save' : s)}</button>`).join('')}</div>`;

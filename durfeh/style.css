@@ -72,7 +72,7 @@ body[data-step=home] #dock{width:100%;padding:0}body[data-step=home] #panel{padd
 .editing #logo{display:none}
 /* درف تبديل اللغة */
 #doors{position:fixed;inset:0;z-index:50;display:flex;direction:ltr;perspective:1500px;overflow:hidden}
-.lf{position:relative;flex:1;background:#4a2b1b url(img/walnut.webp?v=1) 0 0/420px;transform-origin:left center;backface-visibility:hidden;box-shadow:inset 0 0 0 1px #0006,0 0 50px #0008}.l1{transform-origin:right center;background-position:210px 0}.lf:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0003,transparent 30%,#fff1 70%,#0005)}.l1:after{transform:scaleX(-1)}
+.lf{position:relative;flex:1;background:#4a2b1b url(img/walnut.webp?v=2) 0 0/420px;transform-origin:left center;backface-visibility:hidden;box-shadow:inset 0 0 0 1px #0006,0 0 50px #0008}.l1{transform-origin:right center;background-position:210px 0}.lf:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0003,transparent 30%,#fff1 70%,#0005)}.l1:after{transform:scaleX(-1)}
 .lf i{position:absolute;inset:28px;border:3px solid #ecd9ae;outline:2px solid #c8371c;outline-offset:-10px}.l0 i{right:14px}.l1 i{left:14px}
 .nm{position:absolute;inset:0;transform-style:preserve-3d}.nm b{position:absolute;inset:0;display:flex;align-items:center;font:900 min(25vw,30vh)/1 Kufam,sans-serif;color:#ecd9ae;backface-visibility:hidden;text-shadow:0 1px 0 #0008}.l0 b{justify-content:flex-end;padding-right:22px}.l1 b{justify-content:flex-start;padding-left:22px}.nm b:last-child{transform:rotateX(180deg)}
 .nm b.en{font-size:min(17vw,26vh)}

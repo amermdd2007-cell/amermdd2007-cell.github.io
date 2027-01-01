@@ -37,7 +37,7 @@ const View = (() => {
     mats[k] = mat(s.front === 'flute' ? { map: fluted(t, w.hex), normalMap: mats.fl, roughness: .5 } : t ? { map: t, roughness: .5 } : { color: w.hex, roughness: .42 }); return mats[k]; }
   const plain = s => front({ ...s, front: 'flat' });
   function matOf(p, s) { switch (p.m) { case 'front': return p.nm === 'door' || p.nm === 'dfront' ? front(s) : plain(s); case 'frame': case 'backw': return plain(s); case 'body': return mats.body; case 'back': return mats.body; case 'top': return mats.top; case 'metal': return s.handle === 'black' ? mats.blackm : mats.brass; case 'steel': return mats.steel; case 'screen': return mats.screen; case 'hole': return mats.hole; default: return propMat(p.hex); } }
-  async function ensure(s) { const w = WOOD(s.wood); if (w.img && !tex[w.img]) tex[w.img] = await load(`img/${w.img}.webp?v=1`); }
+  async function ensure(s) { const w = WOOD(s.wood); if (w.img && !tex[w.img]) tex[w.img] = await load(`img/${w.img}.webp?v=2`); }
 
   async function init(canvas) { cv = canvas;
     try { R = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', alpha: false, preserveDrawingBuffer: true }); } catch { return false; }
@@ -48,7 +48,7 @@ const View = (() => {
     // انعكاسات الغرفة: شباك كبير وسقف فاتح
     const es = new THREE.Scene(), bx = (c, i, x, y, z, w, h, d) => { const m = new Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new Color(c).multiplyScalar(i), side: 2 })); m.position.set(x, y, z); m.lookAt(0, 0, 0); es.add(m); }; es.background = new Color('#8a8f94').multiplyScalar(.55); bx('#fff6e6', 7, -6, 3, 6, 3.4, 6); bx('#ffffff', 2.4, 0, 8, 1, 9, 9); bx('#dcecff', 3, 7, 2, 5, 1.6, 6); bx('#5b4630', .5, 0, -6, 0, 20, 20);
     scene.environment = new THREE.PMREMGenerator(R).fromScene(es, .03).texture; scene.environmentIntensity = .5;
-    const [wood, fl, ...rest] = await Promise.all([load('img/walnut.webp?v=1'), load('img/floor.webp?v=1')]); tex.walnut = wood; fl.repeat.set(30, 30);
+    const [wood, fl, ...rest] = await Promise.all([load('img/walnut.webp?v=2'), load('img/floor.webp?v=2')]); tex.walnut = wood; fl.repeat.set(30, 30);
     mats.fl = fluteMap(); const inner = document.createElement('canvas'); inner.width = inner.height = 4; 
     mats.body = mat({ color: '#efe3cb', roughness: .62 }); mats.top = mat({ color: '#f3f0ea', roughness: .22 }); mats.brass = mat({ color: '#d9a441', metalness: 1, roughness: .28 }); mats.blackm = mat({ color: '#15120f', metalness: .4, roughness: .4 }); mats.steel = mat({ color: '#b9bcc0', metalness: 1, roughness: .32 }); mats.screen = mat({ color: '#0b0c10', roughness: .12 }); mats.hole = mat({ color: '#1a1511', roughness: .9 }); mats.sheet = mat({ color: '#a8875c', roughness: .9 });
     room = new THREE.Group(); const wall = new Mesh(withAo(new THREE.PlaneGeometry(6000, 3000), 1), mat({ color: WALL, roughness: .9 })); wall.position.y = 1500; const floor = new Mesh(withAo(new THREE.PlaneGeometry(6000, 6000), 1), mat({ map: fl, roughness: .42 })); floor.rotation.x = -Math.PI / 2; floor.position.z = 3000; for (const m of [wall, floor]) { m.receiveShadow = true; room.add(m); }
@@ -62,7 +62,7 @@ const View = (() => {
       vec3 tone(vec3 c){float s=.76,d=.15;float x=min(c.r,min(c.g,c.b));float o=x<.08?x-6.25*x*x:.04;c-=o;float p=max(c.r,max(c.g,c.b));if(p<s)return c;float q=1.-s;float np=1.-q*q/(p+q-s);c*=np/p;float g=1.-1./(d*(p-np)+1.);return mix(c,vec3(np),g);}
       void main(){vec3 c=mix(texture2D(a,v).rgb,texture2D(b,v).rgb,k);c=tone(c);c=mix(c*12.92,1.055*pow(max(c,vec3(0.)),vec3(1./2.4))-.055,step(.0031308,c));gl_FragColor=vec4(c,1.);}`, uniforms: { a: { value: live.texture }, b: { value: accum.texture }, k: { value: 0 } }, depthTest: false });
     cv.addEventListener('webglcontextrestored', () => wake()); requestAnimationFrame(loop); return true; }
-  function size(w, h) { W = w; H = h; dpr = Math.min(devicePixelRatio || 1, w * h > 6e5 ? 1.5 : 2); R.setPixelRatio(dpr); R.setSize(w, h, false); live.setSize(w * dpr | 0, h * dpr | 0); accum.setSize(w * dpr | 0, h * dpr | 0); wake(); }
+  function size(w, h) { W = w; H = h; dpr = Math.min(devicePixelRatio || 1, [w * h > 6e5 ? 1.5 : 2, 1.25, 1][slow]); R.setPixelRatio(dpr); R.setSize(w, h, false); live.setSize(w * dpr | 0, h * dpr | 0); accum.setSize(w * dpr | 0, h * dpr | 0); wake(); }
   const wake = (ms = 0) => { n = 0; busy = Math.max(busy, performance.now() + ms); };
 
   function set(s, o = {}) { spec = s; B = build(s); const seen = new Set(), born = pool.size && !o.cold;
@@ -116,13 +116,15 @@ const View = (() => {
     else if (mix < 1) mix = Math.min(1, mix + .07); else return false;
     mats.out.uniforms.k.value = mix; quad.material = mats.out; R.setRenderTarget(null); R.render(qs, qc); return true; }
   let first, tmpT; const tmp = () => { if (!tmpT || tmpT.width !== live.width || tmpT.height !== live.height) { tmpT?.dispose(); tmpT = new THREE.WebGLRenderTarget(live.width, live.height, { type: THREE.HalfFloatType, samples: 0 }); } return tmpT; };
-  let paused = false;
-  function loop(t) { requestAnimationFrame(loop); const dt = Math.min(.04, (t - last) / 1000 || .016); last = t; if (!B || !W || paused) return; const mv = step(dt, t) || t < busy; if (mv) n = 0; const d = draw(mv); if (d || mv) frameHook?.(mv); }
+  // جهاز بطيء؟ بنخفف الدقة درجة درجة لحد ما تصير الحركة ناعمة
+  let paused = false, slow = 0, cnt = 0, sum = 0, was = false;
+  function pace(ms) { if (ms > 700 || slow > 1) return; sum += ms; if (++cnt < 5 || sum < 800) return; const a = sum / cnt; cnt = sum = 0; if (a < 34) return; slow++; if (slow > 1) for (const l of [key, dome]) { l.shadow.map?.dispose(); l.shadow.map = null; l.shadow.mapSize.set(768, 768); } size(W, H); }
+  function loop(t) { requestAnimationFrame(loop); const ms = t - last, dt = Math.min(.04, ms / 1000 || .016); last = t; if (!B || !W || paused) return; const mv = step(dt, t) || t < busy; if (mv) { if (was) pace(ms); n = 0; } was = mv; const d = draw(mv); if (d || mv) frameHook?.(mv); }
   // صورة مربعة للموديل من نفس المجسم
   function shot(px = 560) { const o = { W, H, pad, yawT, pitchT }; W = H = px; dpr = 1; R.setPixelRatio(1); R.setSize(px, px, false); live.setSize(px, px); accum.setSize(px, px); pad = [40, 50, 40, 50]; yawT = .3; pitchT = .08; fit(true); n = 0; mix = 0; draw(false); for (let i = 0; i < 90 && draw(false); i++); const u = cv.toDataURL('image/jpeg', .84); pad = o.pad; yawT = o.yawT; pitchT = o.pitchT; size(o.W, o.H); fit(true); draw(true); return u; }
   const proj = (x, y, z) => { v1.set(x, y, z).project(cam); return [(v1.x + 1) / 2 * W, (1 - v1.y) / 2 * H]; };
   return { shot, dbg: () => ({ scene, cam, pool, sheetMeshes, R, live, accum, key, dome, get n() { return n; }, get mix() { return mix; } }), init, size, set, ensure, fit, inlay, wake, proj, layTargets, calm,
-    get B() { return B; }, get W() { return W; }, get H() { return H; }, get still() { return n > N && mix >= 1; }, get lay() { return lay; }, get sheets() { return sheets; },
+    get B() { return B; }, get W() { return W; }, get H() { return H; }, get still() { return n > N && mix >= 1; }, get lay() { return lay; }, get slow() { return slow; }, get sheets() { return sheets; },
     hook: f => frameHook = f, pad: (...p) => pad = p, open: v => { openT = v; wake(50); }, get isOpen() { return openT; }, sel: i => { sel = i; wake(50); }, layout: v => { layT = v; wake(50); }, turn: (dx, dy) => { yawT = clamp(yawT + dx, -.75, .75); pitchT = clamp(pitchT + dy, 0, .5); yaw = yawT; pitch = pitchT; wake(); }, face: (y, p = .07) => { yawT = y; pitchT = p; wake(); }, heroYaw: y => { heroYaw = y; }, pause: v => { paused = v; if (!v) wake(); }, clearHinges: a => { for (const k in hinges) { hinges[k].a = a; hinges[k].v = 0; } }, setHeroY: y => heroY = y, tex,
     pick: (px, py) => { let best = -1; B.cols.forEach(([x, y, w, h], i) => { const a = proj(x, y, B.D), b = proj(x + w, y + h, B.D); if (px > Math.min(a[0], b[0]) && px < Math.max(a[0], b[0]) && py > b[1] && py < a[1] + 20) best = i; }); return best; }, scale: () => { const a = proj(0, B.H / 2, B.D), b = proj(100, B.H / 2, B.D); return 100 / (b[0] - a[0]); } };
 })();
