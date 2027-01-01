@@ -1,0 +1,47 @@
+@font-face{font-family:N;font-weight:400;src:url(../f/n4.woff2)}
+@font-face{font-family:N;font-weight:700;src:url(../f/n7.woff2)}
+@font-face{font-family:M;font-weight:600;src:url(../f/m6.woff2)}
+:root{--bg:#101113;--panel:#16181b;--line:#3a3e45;--t:#e7e4dc;--dim:#a19d93;--amber:#f2a93b;--red:#e5534b}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--t);font:400 16px/1.55 N,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
+#c{position:fixed;inset:0;width:100%;height:100%}
+#cam{position:fixed;width:2px;height:2px;opacity:0;pointer-events:none}
+.page{position:fixed;inset:0;display:none;flex-direction:column;justify-content:center;gap:14px;padding:max(20px,env(safe-area-inset-top)) max(24px,calc(50vw - 210px)) max(20px,env(safe-area-inset-bottom));overflow:auto;touch-action:pan-y}
+[data-s=menu] #menu,[data-s=load] #load,[data-s=over] #over,[data-s=paused] #paused{display:flex}
+#over,#paused{background:#101113e0}
+#logo{width:110px;height:110px;margin:0 auto -6px}
+h1{font-size:44px;font-weight:700;line-height:1.25;text-align:center}
+#final{font:600 76px/1.1 M,monospace;color:var(--amber)}
+.sub,#msg,#load p{text-align:center;color:var(--dim)}
+#msg{font-size:14px;min-height:44px}
+#msg.err{color:#ff8a83}
+ul{list-style:none;padding:0;display:grid;gap:8px;margin:6px 0}
+li{display:flex;align-items:center;gap:14px;background:var(--panel);border:1px solid #272a2f;border-radius:4px;padding:8px 14px;min-height:64px}
+li canvas,li code{width:48px;flex:none;text-align:center}
+li canvas{height:48px}
+li code{font:600 12px M,monospace;color:var(--red);text-decoration:underline wavy 1px;text-underline-offset:4px}
+button{font:700 18px N,sans-serif;color:var(--t);background:none;border:1px solid var(--line);border-radius:4px;min-height:54px;padding:8px 16px;cursor:pointer}
+button.main{background:var(--amber);border-color:var(--amber);color:#17130a}
+button:active{transform:translateY(1px)}
+button:focus-visible{outline:2px solid var(--t);outline-offset:2px}
+.bar{height:6px;background:#272a2f}.bar i{display:block;height:100%;width:0;background:var(--amber)}
+dl{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}
+dl div{background:var(--panel);border:1px solid #272a2f;border-radius:4px;padding:10px 4px;text-align:center}
+dt{font-size:13px;color:var(--dim)}dd{margin:0;font:600 22px M,monospace}
+#hud{position:fixed;top:max(12px,env(safe-area-inset-top));inset-inline:12px;display:none;gap:8px;align-items:center}
+[data-s=play] #hud{display:flex}
+.box,#pause{height:48px;min-height:0;display:flex;align-items:center;gap:4px;padding:0 14px;background:#16181be6;border:1px solid var(--line);border-radius:4px}
+#pause{width:48px;padding:0;justify-content:center;gap:5px}#pause i{width:5px;height:17px;background:var(--t)}
+#score{font:600 24px M,monospace;color:var(--amber);min-width:3ch;text-align:center}
+.red{margin-inline-start:auto;border-color:#e5534b66;padding:0 6px;gap:2px}
+#lives canvas{width:25px;height:25px}
+#combo{position:fixed;top:calc(max(12px,env(safe-area-inset-top)) + 58px);inset-inline:0;text-align:center;font:600 22px M,monospace;color:var(--amber);display:none}
+[data-s=play] #combo{display:block}
+#tip{position:fixed;bottom:max(28px,env(safe-area-inset-bottom));inset-inline:16px;margin:auto;max-width:460px;text-align:center;background:#16181bf2;border:1px solid var(--amber);border-radius:4px;padding:12px 16px;font-size:19px;font-weight:700;opacity:0;transition:opacity .15s}
+[data-s=play] #tip.on{opacity:1}
+#tip.bad{border-color:var(--red)}#tip small{display:block;font-size:14px;font-weight:400;color:var(--dim)}
+#stat{position:fixed;bottom:4px;left:4px;font:11px M,monospace;color:#5db97e}
+@media (max-height:640px){#logo{display:none}.page{justify-content:flex-start}}
+@media (prefers-reduced-motion:reduce){#tip{transition:none}}
+.shelf{display:flex;justify-content:center;gap:6px}.shelf canvas{width:32px;height:32px}#goal{color:var(--amber)}
+@media (max-height:740px){#menu #logo{display:none}#menu{gap:9px}}

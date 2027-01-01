@@ -1,0 +1,54 @@
+<!doctype html>
+<!-- MediaPipe Tasks Vision: Apache 2.0. Noto Sans Arabic, IBM Plex Mono: SIL OFL 1.1 -->
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#101113">
+<meta name="robots" content="noindex">
+<title>اسحقها | Bug Hunter</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-s="menu">
+<canvas id="c"></canvas>
+<video id="cam" playsinline muted></video>
+
+<header id="hud">
+  <button id="pause" aria-label="إيقاف مؤقت"><i></i><i></i></button>
+  <div class="box"><b id="score">0</b></div>
+  <div class="box red" id="lives" aria-label="الأرواح"></div>
+</header>
+<div id="combo" dir="ltr"></div>
+<div id="tip" role="status"></div>
+
+<main id="menu" class="page">
+  <canvas id="logo" width="220" height="220" aria-hidden="true"></canvas>
+  <h1>اسحقها</h1>
+  <p class="sub">حشرات الكود طايرة عليك. اسحقها بإيدك قدام الكاميرا.</p>
+  <ul>
+    <li><canvas data-bug="red" width="96" height="96"></canvas><span><b>سكّر قبضتك</b> فوق الأعداء</span></li>
+    <li><canvas data-bug="blue" width="96" height="96"></canvas><span><b>افتح كفّك</b> وصدّ الأزرق والطلقات</span></li>
+    <li><canvas data-bug="boss2" width="96" height="96"></canvas><span><b>زعيم</b> بآخر كل مرحلة، وقدرة بتختارها</span></li>
+  </ul>
+  <div class="shelf" aria-hidden="true"></div><p class="sub" id="rec"></p>
+  <button id="go" class="main">شغّل الكاميرا</button>
+  <button id="touch" class="ghost">العب باللمس</button>
+  <p id="msg" role="status">سنّد التلفون قدامك وابعد حوالي نص متر. الصورة بتضل على جهازك.</p>
+</main>
+
+<section id="load" class="page"><p id="loadt">بجهّز تتبّع الإيد</p><div class="bar"><i></i></div><p class="sub">أول مرة بس، حوالي 12 ميجا</p></section>
+
+<section id="over" class="page">
+  <p class="sub" id="overt"></p>
+  <h1 id="final">0</h1>
+  <dl><div><dt>أعلى نتيجة</dt><dd id="best"></dd></div><div><dt>سحقت</dt><dd id="kills"></dd></div><div><dt>أطول سلسلة</dt><dd id="chain"></dd></div></dl>
+  <p class="sub" id="goal"></p><div class="shelf" aria-hidden="true"></div>
+  <button id="again" class="main">العب كمان مرة</button>
+  <button id="share" class="ghost">تحدّى صاحبك</button>
+</section>
+<section id="paused" class="page"><h1>وقفة</h1><button id="resume" class="main">كمّل</button><button id="mute" class="ghost">اكتم الصوت</button><button id="quit" class="ghost">القائمة</button></section>
+<pre id="stat" dir="ltr" hidden></pre>
+<script type="module" src="app.js"></script>
+</body>
+</html>
