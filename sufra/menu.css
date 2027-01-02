@@ -112,3 +112,4 @@ textarea{background:var(--page);width:100%;border:2px solid var(--line);border-r
 .wipe i{background:var(--blue);display:grid;place-items:center;transform:scale(0)}.wipe i:nth-child(3n){background:var(--deep)}.wipe i:nth-child(7n){background:var(--lemon)}
 @media(min-width:700px){.card{flex-basis:200px}.card img{width:172px}.search{max-width:420px;margin-inline:18px;flex:1}.bar{display:flex;align-items:center;padding:10px max(0px,calc((100vw - 1180px)/2))}.tabs i{bottom:0}html{scroll-padding-top:58px}}
 .pre{opacity:0}
+.tools{display:flex;gap:8px}

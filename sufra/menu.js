@@ -10,6 +10,7 @@ const WORDS = {
   soldInCart: ['في صنف بطلبك خلص، شيله قبل ما تبعت', 'Something in your order sold out. Remove it to continue'],
   track: ['طلبي', 'My order'], waiter: ['نادي الجرسون', 'Call waiter'], bill: ['اطلب الحساب', 'Ask for the bill'], called: ['وصل، جايين لعندك', 'On our way'],
   more: ['أضف أصناف ثانية', 'Order more'], foot: ['صحتين وعافية', 'Enjoy your meal'], demo: ['نسخة تجريبية. الأصناف والأسعار للعرض.', 'Demo version. Dishes and prices are samples.'],
+  dark: ['الوضع الغامق', 'Dark mode'], light: ['الوضع الفاتح', 'Light mode'],
   close: ['إغلاق', 'Close'], less: ['أقل', 'Less'], plus: ['أكثر', 'More'], order: ['طلب', 'Order'],
 };
 const STATE = {
@@ -58,8 +59,9 @@ function drawPage(animate = true) {
   $('#q').placeholder = t('search'); $('#q').setAttribute('aria-label', t('search')); $('#foot').textContent = t('foot'); $('#demoNote').textContent = t('demo');
   $('#rail').innerHTML = ITEMS.filter(i => i.tags.includes('top') && !out.has(i.id)).map(it => `<button class="card" data-item="${it.id}"><img src="${img(it.id)}" alt="" width="150" height="150"><b>${it.name[L]}</b>${priceOf(it)}</button>`).join('');
   $('#tabs').innerHTML = CATS.map(c => `<button data-cat="${c.id}">${c.name[L]}</button>`).join('') + '<i></i>';
-  drawTable(); drawMenu(animate); drawDock();
+  themeLabel(); drawTable(); drawMenu(animate); drawDock();
 }
+const themeLabel = () => $('#themeBtn').setAttribute('aria-label', Theme.dark() ? t('light') : t('dark'));
 const drawTable = () => $('#tableBtn').innerHTML = table ? `${t('table')} <b>${table}</b>` : t('pickTable');
 const count = () => cart.reduce((s, l) => s + l.q, 0);
 const active = () => mine.map(id => Bus.get('o/' + id)).filter(o => o && !o.paid);
@@ -242,6 +244,7 @@ document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === 
 $('#q').addEventListener('input', () => { drawMenu(false); const y = $('#menu').getBoundingClientRect().top + scrollY - $('.bar').offsetHeight; if (scrollY > y) scrollTo(0, y); });
 $('#langBtn').onclick = () => wipe(() => { L = 1 - L; save(); drawPage(); });
 $('#tableBtn').onclick = () => pickTable();
+$('#themeBtn').onclick = e => Theme.toggle(e.currentTarget, themeLabel);
 
 $('.stage').innerHTML = [['mixed', '50%', '10px', 'min(74vw,430px)', .1, '0px', '420px'], ['fattoush', '2%', '120px', 'min(46vw,300px)', .28, '-300px', '160px'], ['kunafa', '98%', '100px', 'min(46vw,300px)', .4, '300px', '160px'], ['lemon', '86%', '6px', 'min(25vw,160px)', .55, '240px', '-200px']]
   .map(([id, x, y, w, d, fx, fy]) => `<img src="${img(id)}" alt="" style="--x:${x};--y:${y};--w:${w};--d:${d}s;--fx:${fx};--fy:${fy}">`).join('');

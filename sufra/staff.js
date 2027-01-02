@@ -89,6 +89,8 @@ document.addEventListener('click', async e => {
 function begin() { audio = new (window.AudioContext || window.webkitAudioContext)(); audio.resume(); ding([659, 988]); awake(); $('#start').close(); }
 $('#go').onclick = begin; $('#start').addEventListener('cancel', e => e.preventDefault());
 $('#name').textContent = SHOP.name[0];
+const themeLabel = () => $('#themeBtn').setAttribute('aria-label', Theme.dark() ? 'الوضع الفاتح' : 'الوضع الغامق');
+$('#themeBtn').onclick = e => Theme.toggle(e.currentTarget, themeLabel); themeLabel();
 setInterval(() => document.querySelectorAll('.tk').forEach(e => { const o = orders.get(e.dataset.id), x = e.querySelector('time'); x.textContent = ago(o); x.className = mins(o) >= 15 ? 'late' : ''; }) || document.querySelectorAll('.sv').forEach(e => e.querySelector('small').textContent = since(orders.get(e.dataset.id))), 20000);
 
 const net = up => { const e = $('#net'); e.className = up || window.NO_NET ? '' : 'bad'; e.textContent = window.NO_NET ? 'عرض بدون نت' : up ? 'متصل' : 'ما في اتصال، الطلبات الجديدة ما رح توصل'; };

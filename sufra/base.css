@@ -1,8 +1,12 @@
 @font-face{font-family:Alexandria;src:url(alexandria-arabic-wght-normal.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+200C-200F,U+FB50-FDFF,U+FE70-FEFF}
 @font-face{font-family:Alexandria;src:url(alexandria-latin-wght-normal.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0000-00FF,U+2010-2027,U+20AC}
 :root{color-scheme:only light;--page:#fff;--floor:#f1f4fc;--paper:#fff;--bluet:#1d3fbb;--btn:#1d3fbb;--pop:#ffc52e;--inkf:#111a3f;--redbg:#d3261a;--greenbg:#1f7d38;--blue:#1d3fbb;--deep:#132a80;--ink:#111a3f;--soft:#5a648a;--line:#dfe4f3;--mist:#f1f4fc;--lemon:#ffc52e;--red:#d3261a;--green:#1f7d38;--spring:cubic-bezier(.2,1.3,.4,1);--out:cubic-bezier(.16,1,.3,1)}
-/* our own dark version: phones set to dark get these colours, not ones the browser made up */
-@media screen and (prefers-color-scheme:dark){:root{color-scheme:dark;--page:#0c1229;--floor:#0c1229;--paper:#161f42;--mist:#24305d;--line:#2c3968;--ink:#eef1ff;--soft:#b0badf;--bluet:#adbfff;--btn:#3a5fe8;--pop:#1a2552;--red:#ff9087;--green:#7fd796}img{filter:brightness(.94)}}
+/* light is the default on every device. Dark appears only when the person picks it with the button. */
+@media screen{:root[data-theme=dark]{color-scheme:dark;--page:#0c1229;--floor:#0c1229;--paper:#161f42;--mist:#24305d;--line:#2c3968;--ink:#eef1ff;--soft:#b0badf;--bluet:#adbfff;--btn:#3a5fe8;--pop:#1a2552;--red:#ff9087;--green:#7fd796}[data-theme=dark] img{filter:brightness(.94)}}
+.theme{flex:none;width:44px;height:44px;border-radius:50%;background:#ffffff24;color:#fff;display:grid;place-items:center}
+.theme svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:rotate .6s var(--out)}
+.theme .sun{display:none}[data-theme=dark] .theme .sun{display:block}[data-theme=dark] .theme .moon{display:none}[data-theme=dark] .theme svg{rotate:90deg}
+::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 body{margin:0;background:var(--page);color:var(--ink);font:400 16px/1.55 Alexandria,"Segoe UI",Tahoma,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
