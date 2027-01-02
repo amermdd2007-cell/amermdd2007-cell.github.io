@@ -58,7 +58,7 @@ function draw() {
   $$('.tkt').forEach(e => { entered.add(e.dataset.id); const a = was.get(e.dataset.id), b = e.getBoundingClientRect(); if (!a || calm || (a.x === b.x && a.y === b.y)) return; e.animate([{ transform: `translate(${a.x - b.x}px,${a.y - b.y}px) rotate(${a.x !== b.x ? 2 : 0}deg)`, zIndex: 3, position: 'relative' }, { transform: 'none', zIndex: 3, position: 'relative' }], { duration: 550, easing: 'cubic-bezier(.16,1,.3,1)' }); });
 }
 const since = o => { const m = o.readyAt ? Math.floor((Date.now() - o.readyAt) / 60000) : 0; return m < 1 ? (L ? 'Just now' : 'جهز هلأ') : `${t('since')} ${m} ${t('min')}`; };
-function words() { document.documentElement.lang = L ? 'en' : 'ar'; document.documentElement.dir = L ? 'ltr' : 'rtl'; $('#name').textContent = SHOP.name[L]; $('#lang').textContent = L ? 'العربية' : 'English'; const s = $('#start'); s.querySelector('h2').textContent = t('h'); s.querySelector('p').textContent = t('p'); $('#go').textContent = t('go'); net(Bus.online()); draw(); }
+function words() { document.documentElement.lang = L ? 'en' : 'ar'; document.documentElement.dir = L ? 'ltr' : 'rtl'; Theme.label(); $('#name').textContent = SHOP.name[L]; $('#lang').textContent = L ? 'العربية' : 'English'; const s = $('#start'); s.querySelector('h2').textContent = t('h'); s.querySelector('p').textContent = t('p'); $('#go').textContent = t('go'); net(Bus.online()); draw(); }
 
 /* ---------- events ---------- */
 $('#board').addEventListener('change', e => { if (e.target.checked) out.delete(e.target.value); else out.add(e.target.value); const old = Bus.get('s/stock'); Bus.put('s/stock', { out: [...out], rev: Math.max(Date.now(), (old?.rev || 0) + 1), at: Date.now() }).catch(() => {}); });

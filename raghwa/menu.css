@@ -4,7 +4,7 @@ html{scroll-padding-top:74px}
 .hero::after,footer::before{content:"";position:absolute;inset-inline:0;height:38px;background:radial-gradient(circle at 50% 100%,var(--edge) 69%,#0000 71%) 0 0/76px 38px repeat-x,radial-gradient(circle at 50% 100%,var(--edge) 69%,#0000 71%) 38px 13px/76px 40px repeat-x}
 .hero::after{--edge:var(--pop);bottom:-1px;z-index:3}
 .top{display:flex;justify-content:space-between;width:100%;max-width:1100px;z-index:4}
-.chip{min-height:44px;padding:0 18px;border-radius:22px;background:#ffffff2b;color:#fff;font-weight:600;font-size:15px;white-space:nowrap}#tableBtn{background:#fff;color:#a50f2c}
+.set{display:flex;gap:8px}.chip{min-height:44px;padding:0 18px;border-radius:22px;background:#ffffff2b;color:#fff;font-weight:600;font-size:15px;white-space:nowrap}#tableBtn{background:#fff;color:#a50f2c}
 .chip b{font-family:var(--big);font-size:19px}
 .brand{text-align:center;z-index:2;margin-top:0px}
 .brand h1{font-size:clamp(120px,min(42vw,24svh),230px);line-height:1.08;white-space:nowrap}[lang=en] .brand h1{font-size:clamp(76px,min(24vw,17svh),190px);line-height:1.1}

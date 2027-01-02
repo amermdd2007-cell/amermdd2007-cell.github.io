@@ -83,7 +83,7 @@ function drawMenu(animate) {
 const drawRail = () => $('#rail').innerHTML = ITEMS.filter(i => i.star && !out.has(i.id)).map(tile).join('');
 function drawPage(animate = true) {
   document.documentElement.lang = L ? 'en' : 'ar'; document.documentElement.dir = L ? 'ltr' : 'rtl'; document.title = `${SHOP.name[L]} | ${L ? 'Menu' : 'المنيو'}`;
-  $('#shopName').textContent = SHOP.name[L]; $('#langBtn').textContent = L ? 'العربية' : 'English'; $('#foot').textContent = t('foot'); $('#demoNote').textContent = t('demo');
+  Theme.label(); $('#shopName').textContent = SHOP.name[L]; $('#langBtn').textContent = L ? 'العربية' : 'English'; $('#foot').textContent = t('foot'); $('#demoNote').textContent = t('demo');
   $('#tabs').innerHTML = CATS.map(c => `<button data-cat="${c.id}">${c.name[L]}</button>`).join('');
   $('#shopLine').textContent = SHOP.line[L]; $('#popTitle').textContent = t('popular'); $('#cupBtn').setAttribute('aria-label', byId[SHOW[at]].name[L]); drawRail(); drawTable(); drawMenu(animate); drawAgain(); drawDock(); cur = ''; spy();
 }
